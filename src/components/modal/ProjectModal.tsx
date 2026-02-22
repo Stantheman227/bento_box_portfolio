@@ -145,7 +145,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                 type="button"
                 onClick={onClose}
                 aria-label="Schlie\u00dfen"
-                className="group/tl relative h-3 w-3 rounded-full bg-[#FF5F57] transition-[filter] duration-150 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5F57]/50"
+                className="group/tl relative h-3 w-3 rounded-full bg-[#FF5F57] transition-[filter] duration-150 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5F57]/50 before:absolute before:-inset-3 before:content-['']"
               >
                 <span className="absolute inset-0 rounded-full ring-1 ring-inset ring-black/10" />
               </button>
@@ -261,7 +261,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                     target="_blank"
                     rel="noopener noreferrer"
                     className={cn(
-                      'inline-flex items-center gap-1.5 rounded-lg px-4 py-2 font-mono text-xs transition-colors duration-150',
+                      'inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-4 py-2 font-mono text-xs transition-colors duration-150 md:min-h-0',
                       dark
                         ? 'bg-white text-neutral-900 hover:bg-white/90'
                         : 'bg-neutral-900 text-white hover:bg-neutral-800',
@@ -292,7 +292,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                     target="_blank"
                     rel="noopener noreferrer"
                     className={cn(
-                      'inline-flex items-center gap-1.5 rounded-lg px-4 py-2 font-mono text-xs transition-colors duration-150',
+                      'inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-4 py-2 font-mono text-xs transition-colors duration-150 md:min-h-0',
                       dark
                         ? 'bg-white/10 text-white hover:bg-white/15'
                         : 'bg-black/5 text-neutral-900 hover:bg-black/10',
