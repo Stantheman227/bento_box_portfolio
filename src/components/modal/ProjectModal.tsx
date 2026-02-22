@@ -1,4 +1,9 @@
-import { useEffect, useRef, useCallback, type KeyboardEvent } from 'react'
+import {
+  useEffect,
+  useRef,
+  useCallback,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from 'react'
 import { motion } from 'framer-motion'
 import type { Project } from '../../data/portfolio'
 import { modalBackdrop, modalWindow } from '../../lib/animations'
@@ -36,7 +41,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
 
   // --- Escape key ---
   useEffect(() => {
-    const handleKey = (e: KeyboardEvent) => {
+    const handleKey = (e: globalThis.KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
     }
     document.addEventListener('keydown', handleKey)
@@ -61,7 +66,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
   }, [])
 
   // --- Focus trap ---
-  const handleTabTrap = useCallback((e: KeyboardEvent<HTMLDivElement>) => {
+  const handleTabTrap = useCallback((e: ReactKeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'Tab') return
     const el = windowRef.current
     if (!el) return

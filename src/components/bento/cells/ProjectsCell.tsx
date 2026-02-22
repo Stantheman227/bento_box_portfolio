@@ -1,6 +1,10 @@
-import { projects } from '../../../data/portfolio'
+import { projects, type Project } from '../../../data/portfolio'
 
-export default function ProjectsCell() {
+interface ProjectsCellProps {
+  onProjectClick: (project: Project) => void
+}
+
+export default function ProjectsCell({ onProjectClick }: ProjectsCellProps) {
   return (
     <>
       <span className="font-mono text-[10px] uppercase tracking-widest text-white/60">
@@ -9,13 +13,13 @@ export default function ProjectsCell() {
 
       <div className="mt-3 flex flex-1 flex-col justify-start gap-0 lg:justify-between">
         {projects.map((project, i) => (
-          <a
+          <button
+            type="button"
             key={project.title}
-            href={project.url}
-            target="_blank"
-            rel="noopener noreferrer"
+            onClick={() => onProjectClick(project)}
             className={[
               'group/proj flex items-center gap-2.5',
+              'cursor-pointer text-left w-full',
               // Mobile: larger touch targets; Desktop: compact
               'py-2 lg:py-1 xl:py-1.5',
               // Border between items
@@ -69,7 +73,7 @@ export default function ProjectsCell() {
             <span className="shrink-0 font-mono text-[8px] uppercase tracking-wide text-white/30 lg:text-[7px] xl:text-[8px]">
               {project.tag}
             </span>
-          </a>
+          </button>
         ))}
       </div>
     </>
