@@ -1,13 +1,16 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type ChangeEvent } from 'react'
 
 const inputBase =
   'w-full rounded-lg border border-neutral-dark/10 bg-white/60 font-mono text-neutral-black placeholder:text-neutral-mid/60 transition-colors duration-200 focus:border-neutral-dark/30 focus:outline-none focus:ring-1 focus:ring-neutral-dark/10'
 
 // Mobile: 16px (text-base) prevents iOS auto-zoom; desktop: compact 11px
-const inputResponsive = 'px-3 py-2.5 text-base md:px-2.5 md:py-2 md:text-xs lg:py-1.5 lg:text-[11px]'
+const inputResponsive =
+  'px-3 py-2.5 text-base md:px-2.5 md:py-2 md:text-xs lg:py-1.5 lg:text-[11px]'
 
 export default function StatusCell() {
-  const [formState, setFormState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
+  const [formState, setFormState] = useState<
+    'idle' | 'sending' | 'sent' | 'error'
+  >('idle')
   const [fields, setFields] = useState({ name: '', email: '', subject: '' })
 
   const canSubmit =
@@ -16,7 +19,7 @@ export default function StatusCell() {
     fields.email.trim() !== '' &&
     fields.subject.trim() !== ''
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     setFields((prev) => ({ ...prev, [e.target.name]: e.target.value }))
   }
 
@@ -27,9 +30,16 @@ export default function StatusCell() {
     setFormState('sending')
 
     try {
-      // Static form — submit via Formspree / Vercel edge / etc.
-      // For now, simulate a short delay then confirm
-      await new Promise((resolve) => setTimeout(resolve, 800))
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(fields),
+      })
+
+      if (!response.ok) {
+        throw new Error('Failed to send message')
+      }
+
       setFormState('sent')
       setFields({ name: '', email: '', subject: '' })
       setTimeout(() => setFormState('idle'), 3000)

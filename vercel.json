@@ -2,14 +2,15 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "framework": "vite",
-  "rewrites": [
-    { "source": "/(.*)", "destination": "/" }
-  ],
+  "rewrites": [{ "source": "/(.*)", "destination": "/" }],
   "functions": {
     "api/chat.ts": {
       "maxDuration": 30
     },
     "api/github.ts": {
+      "maxDuration": 10
+    },
+    "api/contact.ts": {
       "maxDuration": 10
     }
   },
