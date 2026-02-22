@@ -38,3 +38,27 @@ export const cellHoverSpring: Transition = {
   stiffness: 400,
   damping: 25,
 }
+
+// ─── Modal animations ───
+
+export const modalBackdrop: Variants = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: { duration: 0.3, ease: expoOut } },
+  exit: { opacity: 0, transition: { duration: 0.2, ease: 'easeIn' } },
+}
+
+export const modalWindow: Variants = {
+  hidden: { opacity: 0, scale: 0.95, y: 10 },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    y: 0,
+    transition: { duration: 0.3, ease: expoOut },
+  },
+  exit: {
+    opacity: 0,
+    scale: 0.97,
+    y: 5,
+    transition: { duration: 0.2, ease: 'easeIn' },
+  },
+}
