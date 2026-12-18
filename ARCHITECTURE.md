@@ -10,7 +10,8 @@ This is a personal portfolio website for **Piotr Gosiewski**, a Developer & Agen
 |-------|-----------|
 | **Frontend** | React 18, TypeScript, Vite 6 |
 | **Styling** | Tailwind CSS 3.4, Custom Design System |
-| **Animation** | Framer Motion 11 |
+| **Animation** | Framer Motion 11, Web Animations API (Bubble-Expand) |
+| **Icons** | lucide-react (Ton-in-Ton-Hintergrund-Icons) |
 | **AI Chat** | Vercel AI SDK, Google Gemini 2.0 Flash |
 | **Deployment** | Vercel (Edge Runtime for API) |
 | **Build Tool** | Vite with React plugin |
@@ -23,12 +24,14 @@ This is a personal portfolio website for **Piotr Gosiewski**, a Developer & Agen
 piotrgosiewski/
 ├── api/                          # Vercel Serverless Functions
 │   └── chat.ts                   # AI chat endpoint (Edge Runtime)
+├── docs/                         # Feature docs + handoff (see docs/HANDOFF.md)
 ├── public/                       # Static assets
 ├── src/
 │   ├── components/               # React components
 │   │   ├── bento/               # Bento grid system
 │   │   │   ├── BentoGrid.tsx    # Main grid container with stagger animation
-│   │   │   ├── BentoCell.tsx    # Reusable cell wrapper with hover effects
+│   │   │   ├── BentoCell.tsx    # Cell wrapper: hover, background icon, expand/collapse
+│   │   │   ├── expandContext.ts # Which cell is expanded / animating
 │   │   │   └── cells/           # Individual cell implementations
 │   │   │       ├── NameCell.tsx
 │   │   │       ├── StatsCell.tsx
@@ -171,6 +174,8 @@ App (ThemeProvider + LazyMotion)
   - Entrance animation (`cellEntrance` variant)
   - Optional hover animation (`whileHover`)
   - Consistent padding, border-radius, overflow
+  - Optional tone-in-tone background icon (`icon`, `iconDepth`, `iconClassName`)
+  - Expand/collapse button (grows to the full grid) – see `docs/features/bubble-expand.md`
 - **Cell Components**: Content-specific implementations with domain logic
 
 ---
@@ -497,7 +502,7 @@ const ChatCell = lazy(() => import('./components/bento/cells/ChatCell'))
 2. **Blog**: Add `/blog` route with MDX support
 3. **Internationalization**: Support English locale alongside German
 4. **Dark Mode Enhancements**: Per-cell theme overrides, accent color customization
-5. **Animations**: More sophisticated cell interactions (drag-to-reorder, expand modals)
+5. **Animations**: More sophisticated cell interactions (drag-to-reorder). Cell expand is implemented – follow-up ideas in `docs/HANDOFF.md`
 6. **Chat History**: Persist chat messages to localStorage
 7. **Project Detail Pages**: Expand projects with case studies
 8. **Performance**: Implement image optimization (WebP, lazy loading)
