@@ -15,10 +15,36 @@ function devApi(): Plugin {
         if (env[key] && !process.env[key]) process.env[key] = env[key]
       }
 
+      // Middleware added here runs *before* Vite's own host check, so guard against
+      // DNS rebinding ourselves: a foreign page that rebinds its domain to 127.0.0.1
+      // would otherwise pass the same-origin check in api/chat.ts and spend the API key.
+      const allowedHosts = server.config.server.allowedHosts
+      const isAllowedHost = (host: string | undefined) => {
+        if (!host) return false
+        const hostname = new URL(`http://${host}`).hostname
+        if (['localhost', '127.0.0.1', '[::1]'].includes(hostname)) return true
+        return allowedHosts === true || (Array.isArray(allowedHosts) && allowedHosts.includes(hostname))
+      }
+
       server.middlewares.use('/api/chat', async (req, res) => {
+        if (!isAllowedHost(req.headers.host)) {
+          res.statusCode = 403
+          res.end('Forbidden host')
+          return
+        }
+
         try {
           const chunks: Buffer[] = []
-          for await (const chunk of req) chunks.push(chunk as Buffer)
+          let size = 0
+          for await (const chunk of req) {
+            size += (chunk as Buffer).length
+            if (size > 64_000) {
+              res.statusCode = 413
+              res.end('Payload too large')
+              return
+            }
+            chunks.push(chunk as Buffer)
+          }
 
           const headers = new Headers()
           for (const [k, v] of Object.entries(req.headers)) {
