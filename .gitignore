@@ -6,3 +6,8 @@ dist
 .playwright-mcp
 *.png
 !public/*.png
+
+# Secrets — keep .env.example tracked
+.env
+.env.*
+!.env.example

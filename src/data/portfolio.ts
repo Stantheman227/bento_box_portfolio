@@ -1,3 +1,7 @@
+// Single source of truth for all portfolio facts.
+// Imported by the UI *and* by the chat agent (api/chat.ts) — keep it free of
+// browser- or Vite-only imports so the Edge function can bundle it.
+
 export const personalInfo = {
   name: 'Piotr Gosiewski',
   firstName: 'Piotr',
@@ -9,6 +13,26 @@ export const personalInfo = {
   available: true,
   email: 'hello@piotr.dev',
 } as const
+
+export const focusAreas = [
+  'KI-Anwendungen',
+  'RAG-Pipelines',
+  'Workflow-Automatisierung',
+  'moderne Web-Apps',
+] as const
+
+export const stack = [
+  'React',
+  'Next.js',
+  'TypeScript',
+  'Node.js',
+  'Python',
+  'PostgreSQL',
+  'LangChain',
+  'OpenAI',
+] as const
+
+export const interests = ['Fitness', 'Laufen', 'Gitarre', 'Musik'] as const
 
 export const experience = [
   {
@@ -31,8 +55,12 @@ export const experience = [
   },
 ] as const
 
+// `verified: false` = placeholder entry. The chat agent only ever sees
+// verified projects, so it can't present placeholders as real work.
 export const projects = [
   {
+    id: 'paranote',
+    verified: true,
     title: 'Paranote',
     tag: 'SaaS',
     tech: 'React · Node.js · OpenAI',
@@ -41,6 +69,8 @@ export const projects = [
     image: '/paranote-preview.png',
   },
   {
+    id: 'omr-dashboard',
+    verified: false,
     title: 'OMR Dashboard',
     tag: 'Internal',
     tech: 'Next.js · TypeScript · Tailwind',
@@ -48,6 +78,8 @@ export const projects = [
     color: '#16213e',
   },
   {
+    id: 'ki-chatbot',
+    verified: false,
     title: 'KI-Chatbot',
     tag: 'AI',
     tech: 'LangChain · Gemini · Vercel AI',
@@ -55,6 +87,8 @@ export const projects = [
     color: '#0f3460',
   },
   {
+    id: 'portfolio-site',
+    verified: true,
     title: 'Portfolio Site',
     tag: 'Personal',
     tech: 'React · Framer Motion · Vite',
@@ -62,6 +96,8 @@ export const projects = [
     color: '#533483',
   },
   {
+    id: 'e-commerce-app',
+    verified: false,
     title: 'E-Commerce App',
     tag: 'Freelance',
     tech: 'Next.js · Stripe · Prisma',
@@ -69,6 +105,8 @@ export const projects = [
     color: '#e94560',
   },
   {
+    id: 'analytics-tool',
+    verified: false,
     title: 'Analytics Tool',
     tag: 'B2B',
     tech: 'Python · FastAPI · React',
@@ -76,6 +114,8 @@ export const projects = [
     color: '#1a1a2e',
   },
   {
+    id: 'mobile-app',
+    verified: false,
     title: 'Mobile App',
     tag: 'Startup',
     tech: 'React Native · Firebase',
@@ -83,6 +123,8 @@ export const projects = [
     color: '#0f3460',
   },
   {
+    id: 'cms-platform',
+    verified: false,
     title: 'CMS Platform',
     tag: 'Agency',
     tech: 'Next.js · Sanity · Vercel',
@@ -99,7 +141,7 @@ export const socials = [
 ] as const
 
 export const suggestedQuestions = [
-  'Was sind Piotrs Stärken?',
-  'Welche Projekte hat er gemacht?',
-  'Ist er aktuell verfügbar?',
+  'Wo arbeitet Piotr gerade?',
+  'Zeig mir Piotrs Projekte',
+  'Ist Piotr gerade verfügbar?',
 ] as const
