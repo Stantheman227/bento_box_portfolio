@@ -6,3 +6,9 @@ dist
 .playwright-mcp
 *.png
 !public/*.png
+!docs/images/*.png
+
+# Secrets
+.env
+.env.*
+!.env.example
