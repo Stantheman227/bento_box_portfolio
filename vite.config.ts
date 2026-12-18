@@ -21,7 +21,12 @@ function devApi(): Plugin {
       const allowedHosts = server.config.server.allowedHosts
       const isAllowedHost = (host: string | undefined) => {
         if (!host) return false
-        const hostname = new URL(`http://${host}`).hostname
+        let hostname: string
+        try {
+          hostname = new URL(`http://${host}`).hostname
+        } catch {
+          return false // malformed Host header — reject instead of crashing the dev server
+        }
         if (['localhost', '127.0.0.1', '[::1]'].includes(hostname)) return true
         return allowedHosts === true || (Array.isArray(allowedHosts) && allowedHosts.includes(hostname))
       }
