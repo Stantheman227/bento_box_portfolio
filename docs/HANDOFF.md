@@ -1,6 +1,8 @@
 # Übergabe: Weiterarbeiten an einem anderen Rechner
 
-Stand: 2026-12-18 · Branch: `Stantheman227/dev-server-website`
+Stand: 2026-12-19 · Branch: `main` (beide Dezember-Branches gemergt)
+
+Die Übergabe zum Vergrößern-Feature (Bubble-Branch) steht in [`HANDOFF-bubble-expand.md`](HANDOFF-bubble-expand.md).
 
 Dieses Dokument beschreibt, wo das Projekt gerade steht, wie du es auf einem neuen Rechner zum Laufen bringst und was als Nächstes ansteht. Die technische Gesamtarchitektur steht in [`ARCHITECTURE.md`](../ARCHITECTURE.md) und unter [`.planning/codebase/`](../.planning/codebase/).
 
@@ -128,13 +130,12 @@ Besprochen, noch nicht gebaut. Auf dem lokalen, nicht gepushten `main` (siehe Ab
 
 ---
 
-## 5. Achtung: nicht gepushte Commits auf `main`
+## 5. Erledigt: `main` gepusht und zusammengeführt (19.12.2026)
 
-Im ursprünglichen Checkout (`~/Documents/Privat/Tech/Websites/piotrgosiewski`) ist der **lokale `main` 9 Commits vor `origin/main`** und noch nicht auf GitHub. Darin stecken u. a. Projekt-Modal, echte Projekte (BPM Trainer, Euromontec, Rope Robin), PWA-Icons und eine Contact-API. Diese Arbeit fehlt auf dem anderen Rechner, solange `main` nicht gepusht ist. Dieser Branch basiert auf `origin/main` (`8e797d8`) und enthält sie ebenfalls **nicht**. Beim Zusammenführen sind Konflikte zu erwarten in `src/data/portfolio.ts`, `src/App.tsx`, `vercel.json`, `package.json`/`package-lock.json` und `eslint.config.js`.
+Die 9 Februar-Commits auf `main` (Projekt-Modal, echte Projekte, PWA-Icons, Contact-API) sind gepusht. Danach wurden `Stantheman227/dev-server-website` und `Stantheman227/bubble-fullscreen-button-implementation` in `main` gemergt:
 
-Beim Auflösen von `vercel.json`:
+- `portfolio.ts`: echte Projekte mit Modal-Feldern behalten, `id`/`verified` aus dem Agent-Branch ergänzt. Der Agent liest jetzt `liveUrl` statt `url`.
+- `vercel.json`: Rewrite mit `/api/`-Ausnahme, Funktions-Einträge für `chat`, `github` und `contact`.
+- `App.tsx`/`BentoCell.tsx`/`BentoGrid.tsx`: Stand des Bubble-Branches, plus Projekt-Modal aus `main`.
 
-- Die `/api/`-Ausnahme in der Rewrite **behalten**: `"/((?!api/).*)"`. Der `main`-Stand `"/(.*)"` leitet auch API-Aufrufe auf `index.html` um.
-- Die Funktions-Einträge für `api/github.ts` und `api/contact.ts` aus `main` **wieder aufnehmen**, weil die Dateien dort existieren. Auf diesem Branch wurde der `api/github.ts`-Eintrag nur entfernt, weil die Datei hier fehlt.
-
-**Empfehlung, bevor du den Rechner wechselst:** Im Original-Checkout `git push origin main` ausführen (oder `main` als eigenen Branch pushen), damit die Arbeit nicht nur auf diesem Rechner liegt.
+**Offen:** `api/contact.ts` loggt Name, E-Mail und Betreff und verschickt nichts (kein Mail-Dienst angebunden).

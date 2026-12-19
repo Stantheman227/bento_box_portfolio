@@ -142,6 +142,7 @@ export default function App() {
               icon={Send}
               iconDepth="near"
               iconClassName="right-[6%] top-[5%] -rotate-[18deg] text-black/[0.07]"
+              tone="light"
               className="flex flex-col justify-between bg-neutral-light"
             >
               <StatusCell />

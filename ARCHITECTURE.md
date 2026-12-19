@@ -6,14 +6,15 @@ This is a personal portfolio website for **Piotr Gosiewski**, a Developer & Agen
 
 ### Tech Stack
 
-| Layer | Technology |
-|-------|-----------|
-| **Frontend** | React 18, TypeScript, Vite 6 |
-| **Styling** | Tailwind CSS 3.4, Custom Design System |
-| **Animation** | Framer Motion 11 |
-| **AI Chat** | Vercel AI SDK, Google Gemini 2.0 Flash |
-| **Deployment** | Vercel (Edge Runtime for API) |
-| **Build Tool** | Vite with React plugin |
+| Layer          | Technology                                           |
+| -------------- | ---------------------------------------------------- |
+| **Frontend**   | React 18, TypeScript, Vite 6                         |
+| **Styling**    | Tailwind CSS 3.4, Custom Design System               |
+| **Animation**  | Framer Motion 11, Web Animations API (Bubble-Expand) |
+| **Icons**      | lucide-react (Ton-in-Ton-Hintergrund-Icons)          |
+| **AI Chat**    | Vercel AI SDK, Google Gemini 2.0 Flash               |
+| **Deployment** | Vercel (Edge Runtime for API)                        |
+| **Build Tool** | Vite with React plugin                               |
 
 ---
 
@@ -23,12 +24,14 @@ This is a personal portfolio website for **Piotr Gosiewski**, a Developer & Agen
 piotrgosiewski/
 ├── api/                          # Vercel Serverless Functions
 │   └── chat.ts                   # AI chat endpoint (Edge Runtime)
+├── docs/                         # Feature docs + handoff (see docs/HANDOFF.md)
 ├── public/                       # Static assets
 ├── src/
 │   ├── components/               # React components
 │   │   ├── bento/               # Bento grid system
 │   │   │   ├── BentoGrid.tsx    # Main grid container with stagger animation
-│   │   │   ├── BentoCell.tsx    # Reusable cell wrapper with hover effects
+│   │   │   ├── BentoCell.tsx    # Cell wrapper: hover, background icon, expand/collapse
+│   │   │   ├── expandContext.ts # Which cell is expanded / animating
 │   │   │   └── cells/           # Individual cell implementations
 │   │   │       ├── NameCell.tsx
 │   │   │       ├── StatsCell.tsx
@@ -171,6 +174,8 @@ App (ThemeProvider + LazyMotion)
   - Entrance animation (`cellEntrance` variant)
   - Optional hover animation (`whileHover`)
   - Consistent padding, border-radius, overflow
+  - Optional tone-in-tone background icon (`icon`, `iconDepth`, `iconClassName`)
+  - Expand/collapse button (grows to the full grid) – see `docs/features/bubble-expand.md`
 - **Cell Components**: Content-specific implementations with domain logic
 
 ---
@@ -194,6 +199,7 @@ All components re-render with new theme
 ```
 
 **Key Files:**
+
 - `src/contexts/ThemeContext.tsx` — Context provider
 - `src/hooks/useTheme.ts` — Hook for consuming theme
 - `src/components/ui/ThemeToggle.tsx` — Toggle button
@@ -220,6 +226,7 @@ Real-time UI updates in ChatCell
 ```
 
 **Key Files:**
+
 - `src/components/bento/cells/ChatCell.tsx` — Chat UI
 - `api/chat.ts` — Edge function with Gemini integration
 
@@ -273,6 +280,7 @@ colors: {
 ```
 
 **Typography:**
+
 - Display font: `Bebas Neue` (for headings)
 - Body font: `Inter` (for text)
 
@@ -280,21 +288,21 @@ colors: {
 
 The Bento Grid uses **mobile-first responsive design**:
 
-| Breakpoint | Layout | Grid Columns | Behavior |
-|-----------|--------|--------------|----------|
-| **Mobile** (`< 768px`) | Single column, scrollable | `1fr` | Vertical stack |
-| **Tablet** (`768px - 1023px`) | 2 columns, scrollable | `1fr 1fr` | Hybrid layout |
-| **Desktop** (`≥ 1024px`) | 4x3 fixed grid | `1fr 1fr 1fr 1fr` × 3 rows | Fixed viewport, no scroll |
-| **Large** (`≥ 1280px`) | Same structure | Same | Increased gap (16px) |
-| **XL** (`≥ 1536px`) | Same structure | Same | Increased gap (20px) |
+| Breakpoint                    | Layout                    | Grid Columns               | Behavior                  |
+| ----------------------------- | ------------------------- | -------------------------- | ------------------------- |
+| **Mobile** (`< 768px`)        | Single column, scrollable | `1fr`                      | Vertical stack            |
+| **Tablet** (`768px - 1023px`) | 2 columns, scrollable     | `1fr 1fr`                  | Hybrid layout             |
+| **Desktop** (`≥ 1024px`)      | 4x3 fixed grid            | `1fr 1fr 1fr 1fr` × 3 rows | Fixed viewport, no scroll |
+| **Large** (`≥ 1280px`)        | Same structure            | Same                       | Increased gap (16px)      |
+| **XL** (`≥ 1536px`)           | Same structure            | Same                       | Increased gap (20px)      |
 
 **Grid Areas** (Desktop):
 
 ```css
 grid-template-areas:
-  "name     stats    skills   projects"
-  "name     about    about    projects"
-  "chat     social   status   projects";
+  'name     stats    skills   projects'
+  'name     about    about    projects'
+  'chat     social   status   projects';
 ```
 
 ### Animation System
@@ -334,10 +342,10 @@ grid-template-areas:
   "outputDirectory": "dist",
   "framework": "vite",
   "rewrites": [
-    { "source": "/(.*)", "destination": "/" }  // SPA routing
+    { "source": "/(.*)", "destination": "/" } // SPA routing
   ],
   "functions": {
-    "api/chat.ts": { "maxDuration": 30 },      // AI streaming
+    "api/chat.ts": { "maxDuration": 30 }, // AI streaming
     "api/github.ts": { "maxDuration": 10 }
   }
 }
@@ -346,11 +354,13 @@ grid-template-areas:
 ### Edge Runtime
 
 **Why Edge Runtime?**
+
 - Lower latency (closer to users geographically)
 - Faster cold starts than serverless functions
 - Optimized for streaming responses (AI chat)
 
 **Environment Variables** (required):
+
 ```bash
 GOOGLE_GENERATIVE_AI_API_KEY=your_key_here
 ```
@@ -369,6 +379,7 @@ GOOGLE_GENERATIVE_AI_API_KEY=your_key_here
 ### 1. Why Bento Grid?
 
 **Rationale:**
+
 - **Visual Hierarchy**: Different-sized cells emphasize important content (e.g., name, projects)
 - **Modern Aesthetic**: Popularized by Apple, iOS widgets, and modern design systems
 - **Flexibility**: Easy to reorganize cells for different screen sizes
@@ -381,12 +392,14 @@ GOOGLE_GENERATIVE_AI_API_KEY=your_key_here
 ### 2. Why Lazy-Load ChatCell?
 
 **Rationale:**
+
 - **Bundle Optimization**: Chat component uses Vercel AI SDK + dependencies (~50KB+)
 - **Initial Load Performance**: Critical content (name, skills, projects) loads faster
 - **User Intent**: Most users won't interact with chat immediately
 - **Graceful Degradation**: Suspense fallback shows "Lade KI-Assistent..." during load
 
 **Implementation:**
+
 ```tsx
 const ChatCell = lazy(() => import('./components/bento/cells/ChatCell'))
 
@@ -402,6 +415,7 @@ const ChatCell = lazy(() => import('./components/bento/cells/ChatCell'))
 ### 3. Why Edge Runtime for Chat API?
 
 **Rationale:**
+
 - **Streaming**: Gemini API streams responses → Edge Runtime preserves streaming
 - **Latency**: Edge locations closer to users than centralized serverless regions
 - **Scalability**: Auto-scales globally without cold start penalties
@@ -414,12 +428,14 @@ const ChatCell = lazy(() => import('./components/bento/cells/ChatCell'))
 ### 4. Why Gemini 2.0 Flash?
 
 **Rationale:**
+
 - **Speed**: Flash variant optimized for low-latency chat interactions
 - **Cost**: More affordable than GPT-4 for portfolio use case
 - **Quality**: Sufficient for answering portfolio-specific questions
 - **Free Tier**: Google Generative AI API offers generous free tier
 
 **Prompt Strategy** (`api/chat.ts`):
+
 - System prompt constrains responses to 2-3 sentences (German)
 - Persona: Friendly assistant focused on Piotr's portfolio
 - Fallback: Redirects off-topic questions back to portfolio topics
@@ -429,12 +445,14 @@ const ChatCell = lazy(() => import('./components/bento/cells/ChatCell'))
 ### 5. Why No State Management Library?
 
 **Rationale:**
+
 - **Simple State**: Only theme state needs global management
 - **React Context**: Sufficient for theme + future small additions
 - **Bundle Size**: No need for Redux/Zustand overhead
 - **Type Safety**: TypeScript + Context API provides full type inference
 
 **State Inventory:**
+
 - Global: Theme (light/dark) via ThemeContext
 - Local: Chat messages (useChat hook), form inputs, scroll positions
 
@@ -443,11 +461,13 @@ const ChatCell = lazy(() => import('./components/bento/cells/ChatCell'))
 ### 6. Why Mobile-First Responsive Design?
 
 **Rationale:**
+
 - **Usage Stats**: ~60% of portfolio traffic expected from mobile (industry standard)
 - **Performance**: Starts with minimal CSS, adds complexity at larger breakpoints
 - **Accessibility**: Forces consideration of small-screen usability first
 
 **Breakpoint Strategy:**
+
 - Base: Single-column scrollable (mobile)
 - `md:` Two-column hybrid (tablet)
 - `lg:` Fixed 4x3 dashboard (desktop)
@@ -458,6 +478,7 @@ const ChatCell = lazy(() => import('./components/bento/cells/ChatCell'))
 ### 7. Why TypeScript Strict Mode?
 
 **Configuration** (`tsconfig.json`):
+
 ```json
 "strict": true,
 "noUnusedLocals": true,
@@ -466,6 +487,7 @@ const ChatCell = lazy(() => import('./components/bento/cells/ChatCell'))
 ```
 
 **Rationale:**
+
 - **Type Safety**: Catch errors at build time (typos, null references)
 - **Refactoring Confidence**: Rename/restructure with compiler verification
 - **Documentation**: Types serve as inline documentation
@@ -478,11 +500,13 @@ const ChatCell = lazy(() => import('./components/bento/cells/ChatCell'))
 ### 8. Why Path Aliases (`@/*`)?
 
 **Configuration** (both `tsconfig.json` and `vite.config.ts`):
+
 ```json
 "paths": { "@/*": ["./src/*"] }
 ```
 
 **Rationale:**
+
 - **Clean Imports**: `import { cn } from '@/lib/utils'` vs `import { cn } from '../../../lib/utils'`
 - **Refactoring**: Moving files doesn't break relative import paths
 - **Readability**: Immediately clear that `@/` refers to `src/`
@@ -497,7 +521,7 @@ const ChatCell = lazy(() => import('./components/bento/cells/ChatCell'))
 2. **Blog**: Add `/blog` route with MDX support
 3. **Internationalization**: Support English locale alongside German
 4. **Dark Mode Enhancements**: Per-cell theme overrides, accent color customization
-5. **Animations**: More sophisticated cell interactions (drag-to-reorder, expand modals)
+5. **Animations**: More sophisticated cell interactions (drag-to-reorder). Cell expand is implemented – follow-up ideas in `docs/HANDOFF.md`
 6. **Chat History**: Persist chat messages to localStorage
 7. **Project Detail Pages**: Expand projects with case studies
 8. **Performance**: Implement image optimization (WebP, lazy loading)
@@ -505,11 +529,13 @@ const ChatCell = lazy(() => import('./components/bento/cells/ChatCell'))
 ### Scalability
 
 **Current Constraints:**
+
 - Static data in `portfolio.ts` → Move to CMS (Sanity, Contentful) if frequent updates needed
 - No database → Add if user-generated content (comments, guestbook) is desired
 - Single language → Add i18n library if multi-language support required
 
 **Architecture is designed to scale horizontally:**
+
 - Vercel Edge Runtime handles traffic spikes
 - Static assets served via CDN
 - No server-side session state
