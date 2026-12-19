@@ -1,3 +1,7 @@
+// Single source of truth for all portfolio facts.
+// Imported by the UI *and* by the chat agent (api/chat.ts) — keep it free of
+// browser- or Vite-only imports so the Edge function can bundle it.
+
 export const personalInfo = {
   name: 'Piotr Gosiewski',
   firstName: 'Piotr',
@@ -10,6 +14,26 @@ export const personalInfo = {
   available: true,
   email: 'hello@piotr.dev',
 } as const
+
+export const focusAreas = [
+  'KI-Anwendungen',
+  'RAG-Pipelines',
+  'Workflow-Automatisierung',
+  'moderne Web-Apps',
+] as const
+
+export const stack = [
+  'React',
+  'Next.js',
+  'TypeScript',
+  'Node.js',
+  'Python',
+  'PostgreSQL',
+  'LangChain',
+  'OpenAI',
+] as const
+
+export const interests = ['Fitness', 'Laufen', 'Gitarre', 'Musik'] as const
 
 export const experience = [
   {
@@ -33,6 +57,10 @@ export const experience = [
 ] as const
 
 export type Project = {
+  id: string
+  // `verified: false` = placeholder entry. The chat agent only ever sees
+  // verified projects, so it can't present placeholders as real work.
+  verified: boolean
   title: string
   tag: string
   tech: string
@@ -46,6 +74,8 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    id: 'paranote',
+    verified: true,
     title: 'Paranote',
     tag: 'SaaS',
     tech: 'React · Node.js · OpenAI',
@@ -63,6 +93,8 @@ export const projects: Project[] = [
     repoUrl: 'https://github.com/piotrgosiewski/paranote',
   },
   {
+    id: 'omr-dashboard',
+    verified: false,
     title: 'OMR Dashboard',
     tag: 'Internal',
     tech: 'Next.js · TypeScript · Tailwind',
@@ -77,6 +109,8 @@ export const projects: Project[] = [
     ],
   },
   {
+    id: 'ki-chatbot',
+    verified: false,
     title: 'KI-Chatbot',
     tag: 'AI',
     tech: 'LangChain · Gemini · Vercel AI',
@@ -91,6 +125,8 @@ export const projects: Project[] = [
     ],
   },
   {
+    id: 'portfolio-site',
+    verified: true,
     title: 'Portfolio Site',
     tag: 'Personal',
     tech: 'React · Framer Motion · Vite',
@@ -106,6 +142,8 @@ export const projects: Project[] = [
     repoUrl: 'https://github.com/piotrgosiewski/piotrgosiewski',
   },
   {
+    id: 'bpm-trainer',
+    verified: true,
     title: 'BPM Trainer',
     tag: 'AI',
     tech: 'React · Node.js · OpenAI',
@@ -121,6 +159,8 @@ export const projects: Project[] = [
     liveUrl: 'https://bpmtrainer.com',
   },
   {
+    id: 'euromontec',
+    verified: true,
     title: 'Euromontec',
     tag: 'Freelance',
     tech: 'Next.js · Tailwind · Vercel',
@@ -136,6 +176,8 @@ export const projects: Project[] = [
     liveUrl: 'https://euromontec.de',
   },
   {
+    id: 'rope-robin',
+    verified: true,
     title: 'Rope Robin',
     tag: 'Freelance',
     tech: 'Next.js · Tailwind · Vercel',
@@ -160,7 +202,7 @@ export const socials = [
 ] as const
 
 export const suggestedQuestions = [
-  'Was sind Piotrs Stärken?',
-  'Welche Projekte hat er gemacht?',
-  'Ist er aktuell verfügbar?',
+  'Wo arbeitet Piotr gerade?',
+  'Zeig mir Piotrs Projekte',
+  'Ist Piotr gerade verfügbar?',
 ] as const

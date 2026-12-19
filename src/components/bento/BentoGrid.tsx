@@ -1,9 +1,10 @@
+import type { ReactNode } from 'react'
 import { motion } from 'framer-motion'
 import { gridStagger } from '../../lib/animations'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 
 interface BentoGridProps {
-  children: React.ReactNode
+  children: ReactNode
 }
 
 export default function BentoGrid({ children }: BentoGridProps) {

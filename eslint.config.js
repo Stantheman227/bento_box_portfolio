@@ -5,7 +5,7 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 import tseslint from 'typescript-eslint';
 
 export default [
-  { ignores: ['dist'] },
+  { ignores: ['dist', '**/*.d.ts'] },
   {
     files: ['**/*.{ts,tsx}'],
     languageOptions: {
@@ -30,6 +30,13 @@ export default [
       ...reactHooks.configs.recommended.rules,
       'no-unused-vars': 'off',
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }]
+    }
+  },
+  {
+    // Server-side code: Edge function + Vite dev middleware
+    files: ['api/**/*.ts', 'vite.config.ts'],
+    languageOptions: {
+      globals: { ...globals.browser, ...globals.node }
     }
   }
 ];

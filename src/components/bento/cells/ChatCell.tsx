@@ -1,21 +1,94 @@
 import { useState, useRef, useEffect, type FormEvent } from 'react'
 import { useChat } from '@ai-sdk/react'
-import { DefaultChatTransport } from 'ai'
+import {
+  DefaultChatTransport,
+  getToolName,
+  isToolUIPart,
+  type UIMessage,
+} from 'ai'
 import { motion } from 'framer-motion'
 import { fadeUp } from '../../../lib/animations'
+import {
+  CHAT_MAX_MESSAGE_CHARS,
+  CHAT_TOOL_LABELS,
+} from '../../../lib/chatConfig'
 import { suggestedQuestions, personalInfo } from '../../../data/portfolio'
 
 const transport = new DefaultChatTransport({ api: '/api/chat' })
 
-function getTextContent(parts: Array<{ type: string; text?: string }>): string {
-  return parts
-    .filter((p) => p.type === 'text')
-    .map((p) => p.text ?? '')
-    .join('')
+type Part = UIMessage['parts'][number]
+
+const roleTag =
+  'mr-1.5 font-mono text-[9px] uppercase tracking-wider text-white'
+
+/** One visible agent step, e.g. "✓ listProjects() · Projekte laden" */
+function ToolStep({ part }: { part: Part }) {
+  if (!isToolUIPart(part)) return null
+  const name = getToolName(part)
+  const done = part.state === 'output-available'
+  const failed = part.state === 'output-error'
+
+  return (
+    <div className="flex items-center gap-1.5 font-mono text-[9px] text-white/60">
+      <span
+        aria-hidden="true"
+        className={done || failed ? '' : 'animate-pulse'}
+      >
+        {done ? '✓' : failed ? '✕' : '→'}
+      </span>
+      <span className="text-white/80">{name}()</span>
+      <span className="truncate text-white/45">
+        · {CHAT_TOOL_LABELS[name] ?? 'Werkzeug'}
+      </span>
+    </div>
+  )
+}
+
+function MessageView({ message }: { message: UIMessage }) {
+  if (message.role === 'user') {
+    const text = message.parts
+      .map((p) => (p.type === 'text' ? p.text : ''))
+      .join('')
+    return (
+      <p className="text-xs leading-relaxed text-white">
+        <span className={roleTag}>Du</span>
+        {text}
+      </p>
+    )
+  }
+
+  // Agent: render parts in order, so tool steps appear before the answer they led to
+  let labelled = false
+  return (
+    <div className="space-y-1">
+      {message.parts.map((part, i) => {
+        if (isToolUIPart(part)) return <ToolStep key={i} part={part} />
+        if (part.type !== 'text' || !part.text.trim()) return null
+        const showLabel = !labelled
+        labelled = true
+        return (
+          <p key={i} className="text-xs leading-relaxed text-white/75">
+            {showLabel && <span className={roleTag}>Agent</span>}
+            {part.text}
+          </p>
+        )
+      })}
+    </div>
+  )
+}
+
+/** Server errors arrive as German plain text; network/unknown errors get a generic message. */
+function errorText(error: Error): string {
+  const msg = error.message?.trim()
+  if (!msg || msg.length > 160 || msg.startsWith('Failed')) {
+    return 'Der Agent ist gerade nicht erreichbar.'
+  }
+  return msg
 }
 
 export default function ChatCell() {
-  const { messages, sendMessage, status, error } = useChat({ transport })
+  const { messages, sendMessage, regenerate, clearError, status, error } =
+    useChat({ transport })
   const [input, setInput] = useState('')
   const scrollRef = useRef<HTMLDivElement>(null)
 
@@ -25,44 +98,29 @@ export default function ChatCell() {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight
     }
-  }, [messages])
+  }, [messages, error])
 
-  const handleSubmit = (e?: FormEvent) => {
-    e?.preventDefault()
-    const text = input.trim()
+  const send = (text: string) => {
     if (!text || isLoading) return
+    if (error) clearError()
     setInput('')
     sendMessage({ text })
   }
 
-  const handleSuggestion = (q: string) => {
-    setInput('')
-    sendMessage({ text: q })
+  const handleSubmit = (e?: FormEvent) => {
+    e?.preventDefault()
+    send(input.trim())
   }
 
-  if (error) {
-    return (
-      <div className="flex h-full flex-col items-center justify-center gap-2 text-center">
-        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/50">
-          KI-Assistent offline
-        </span>
-        <p className="text-xs text-white/50">
-          Schreib mir direkt!
-        </p>
-        <a
-          href={`mailto:${personalInfo.email}`}
-          className="font-mono text-xs text-white underline"
-        >
-          {personalInfo.email}
-        </a>
-      </div>
-    )
+  const retry = () => {
+    clearError()
+    regenerate()
   }
 
   return (
     <div className="flex h-full min-h-[250px] flex-col lg:min-h-0">
       <span className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-white md:mb-2 lg:mb-1">
-        KI-Assistent
+        Agent · Live-Demo
       </span>
 
       {/* Messages */}
@@ -79,14 +137,15 @@ export default function ChatCell() {
             animate="visible"
             className="flex flex-col gap-2"
           >
-            <p className="text-xs text-white/60">
-              Frag mich etwas über Piotr!
+            <p className="text-xs text-white/70">
+              Ich bin ein KI-Agent, den {personalInfo.firstName} gebaut hat. Du
+              siehst live, welche Werkzeuge ich benutze.
             </p>
             <div className="flex flex-wrap gap-2 md:gap-1.5">
               {suggestedQuestions.map((q) => (
                 <button
                   key={q}
-                  onClick={() => handleSuggestion(q)}
+                  onClick={() => send(q)}
                   className="min-h-[44px] border border-white/20 px-3 py-1.5 font-mono text-[10px] text-white/60 transition-colors duration-300 hover:border-white/40 hover:text-white md:min-h-0 md:px-2 md:py-1 md:text-[9px] lg:px-1.5 lg:py-0.5 lg:text-[8px] xl:px-2 xl:py-1 xl:text-[9px]"
                 >
                   {q}
@@ -95,28 +154,33 @@ export default function ChatCell() {
             </div>
           </motion.div>
         ) : (
-          messages.map((msg) => (
-            <div
-              key={msg.id}
-              className={`text-xs leading-relaxed ${
-                msg.role === 'user'
-                  ? 'text-white'
-                  : 'text-white/70'
-              }`}
-            >
-              <span className="mr-1.5 font-mono text-[9px] uppercase tracking-wider text-white">
-                {msg.role === 'user' ? 'Du' : 'KI'}
-              </span>
-              {getTextContent(msg.parts)}
-            </div>
-          ))
+          messages.map((msg) => <MessageView key={msg.id} message={msg} />)
         )}
-        {isLoading && messages.at(-1)?.role === 'user' && (
-          <div className="text-xs text-white/70">
-            <span className="mr-1.5 font-mono text-[9px] uppercase tracking-wider text-white">
-              KI
-            </span>
-            <span className="animate-pulse">...</span>
+
+        {status === 'submitted' && (
+          <p className="text-xs text-white/70">
+            <span className={roleTag}>Agent</span>
+            <span className="animate-pulse">denkt nach …</span>
+          </p>
+        )}
+
+        {error && (
+          <div role="alert" className="space-y-1 text-xs text-white/80">
+            <p>{errorText(error)}</p>
+            <div className="flex gap-3 font-mono text-[10px] uppercase tracking-wider">
+              <button
+                onClick={retry}
+                className="uppercase text-white underline underline-offset-2"
+              >
+                Nochmal
+              </button>
+              <a
+                href={`mailto:${personalInfo.email}`}
+                className="text-white/70 underline underline-offset-2"
+              >
+                Direkt mailen
+              </a>
+            </div>
           </div>
         )}
       </div>
@@ -127,6 +191,8 @@ export default function ChatCell() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Frag mich etwas..."
+          aria-label="Nachricht an den Agenten"
+          maxLength={CHAT_MAX_MESSAGE_CHARS}
           className="min-h-[44px] flex-1 border-b border-white/20 bg-transparent px-0 py-2 font-mono text-xs text-white placeholder:text-white/40 focus:border-white/50 focus:outline-none md:min-h-0 md:py-1.5 md:text-[11px]"
           disabled={isLoading}
         />
