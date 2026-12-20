@@ -323,7 +323,8 @@ export default function BentoCell({
   useEffect(() => {
     if (!isActive) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') collapseRef.current()
+      // Skip if an overlay above the cell (e.g. the project modal) handled it.
+      if (e.key === 'Escape' && !e.defaultPrevented) collapseRef.current()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
