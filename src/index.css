@@ -29,6 +29,14 @@
     }
   }
 
+  /* Elements with their own transitions must not cross-fade the switch either. */
+  @media (prefers-reduced-motion: reduce) {
+    .theme-switching,
+    .theme-switching * {
+      transition: none !important;
+    }
+  }
+
   * {
     margin: 0;
     padding: 0;

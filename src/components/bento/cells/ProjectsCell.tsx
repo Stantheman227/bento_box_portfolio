@@ -49,6 +49,8 @@ export default function ProjectsCell({ onProjectClick }: ProjectsCellProps) {
                   'h-10 w-14 lg:h-6 lg:w-9 xl:h-8 xl:w-12',
                   'transition-transform duration-200',
                   'group-hover/proj:scale-105 group-active/proj:scale-105',
+                  // Some project colours are barely visible on the night ground
+                  'dark:ring-1 dark:ring-inset dark:ring-white/10',
                 ].join(' ')}
                 style={{ background: project.color }}
               />

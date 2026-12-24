@@ -51,20 +51,24 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
-    document.documentElement.classList.toggle('dark', theme === 'dark')
-  }, [theme])
-
-  const toggle = useCallback(() => {
-    const next: Theme = theme === 'dark' ? 'light' : 'dark'
     const root = document.documentElement
+    const dark = theme === 'dark'
+    // On mount the inline script has already set the class: nothing switches.
+    if (root.classList.contains('dark') === dark) return
 
-    // Added before the colours change, so the change itself is animated.
+    // A click or a system change. Added before the colours change, so the
+    // change itself is animated.
     root.classList.add(SWITCHING_CLASS)
     window.clearTimeout(switchingTimer.current)
     switchingTimer.current = window.setTimeout(
       () => root.classList.remove(SWITCHING_CLASS),
       SWITCHING_MS,
     )
+    root.classList.toggle('dark', dark)
+  }, [theme])
+
+  const toggle = useCallback(() => {
+    const next: Theme = theme === 'dark' ? 'light' : 'dark'
 
     setChoice(next)
     try {

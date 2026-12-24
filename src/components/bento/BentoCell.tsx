@@ -373,7 +373,9 @@ export default function BentoCell({
         className,
         (raised || isActive) && 'z-40',
         // The line belongs to the content, not to the moving surface (the ghost has
-        // none), so it fades out and in with the content: 150ms out, 300ms in.
+        // none), so it is off whenever the cell is in transit: on expand it fades
+        // out as the growth starts and returns with the content after the swap; on
+        // collapse it returns after landing. 150ms out, 300ms in.
         // Hidden is a transparent inset layer — a shadow can't fade to shadow-none.
         inTransit && 'shadow-[inset_0_0_0_1px_transparent] duration-150',
         // Expanded below lg: fill the viewport instead of the (scrolling) grid.

@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type ChangeEvent } from 'react'
 
+// Night placeholder is white 54%, not the spec's 50%: over the icon stroke 50% is 4.18:1, 54% is 4.60:1.
 const inputBase =
   'w-full rounded-lg border border-neutral-dark/10 bg-white/60 font-mono text-neutral-black placeholder:text-neutral-mid/60 transition-colors duration-200 focus:border-neutral-dark/30 focus:outline-none focus:ring-1 focus:ring-neutral-dark/10 dark:border-white/10 dark:bg-white/[0.09] dark:text-white dark:placeholder:text-white/[0.54] dark:focus:border-white/30 dark:focus:ring-white/10'
 
