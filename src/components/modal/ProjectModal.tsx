@@ -7,7 +7,6 @@ import {
 import { motion } from 'framer-motion'
 import type { Project } from '../../data/portfolio'
 import { modalBackdrop, modalWindow } from '../../lib/animations'
-import { useTheme } from '../../hooks/useTheme'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { cn } from '../../lib/utils'
 
@@ -28,11 +27,9 @@ const noMotion = {
 }
 
 export default function ProjectModal({ project, onClose }: ProjectModalProps) {
-  const { theme } = useTheme()
   const reducedMotion = useReducedMotion()
   const windowRef = useRef<HTMLDivElement>(null)
   const previousFocus = useRef<HTMLElement | null>(null)
-  const dark = theme === 'dark'
 
   const backdropVariants = reducedMotion ? noMotion : modalBackdrop
   const windowVariants = reducedMotion ? noMotion : modalWindow
@@ -129,9 +126,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
             'flex w-[95vw] max-w-2xl flex-col overflow-hidden rounded-xl shadow-2xl',
             'max-h-[85vh] md:max-h-[80vh]',
             'border',
-            dark
-              ? 'border-white/10 bg-neutral-dark'
-              : 'border-black/10 bg-white',
+            'border-black/10 bg-white dark:border-white/10 dark:bg-neutral-dark',
           )}
         >
           {/* ── TitleBar ── */}
@@ -139,9 +134,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
             className={cn(
               'flex h-11 shrink-0 items-center px-4',
               'border-b',
-              dark
-                ? 'border-white/10 bg-white/[0.03]'
-                : 'border-black/5 bg-neutral-50',
+              'border-black/5 bg-neutral-50 dark:border-white/10 dark:bg-white/[0.03]',
             )}
           >
             {/* Traffic lights */}
@@ -190,7 +183,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                 id={TITLE_ID}
                 className={cn(
                   'font-display text-2xl',
-                  dark ? 'text-white' : 'text-neutral-black',
+                  'text-neutral-black dark:text-white',
                 )}
               >
                 {project.title}
@@ -198,9 +191,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
               <span
                 className={cn(
                   'rounded-full px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider',
-                  dark
-                    ? 'bg-white/10 text-white/60'
-                    : 'bg-black/5 text-neutral-mid',
+                  'bg-black/5 text-neutral-mid dark:bg-white/10 dark:text-white/60',
                 )}
               >
                 {project.tag}
@@ -211,7 +202,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
             <p
               className={cn(
                 'text-sm leading-relaxed',
-                dark ? 'text-white/70' : 'text-neutral-600',
+                'text-neutral-600 dark:text-white/70',
               )}
             >
               {project.description}
@@ -224,9 +215,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                   key={tech}
                   className={cn(
                     'rounded-full px-2 py-1 font-mono text-[10px]',
-                    dark
-                      ? 'bg-white/10 text-white/60'
-                      : 'bg-black/5 text-neutral-mid',
+                    'bg-black/5 text-neutral-mid dark:bg-white/10 dark:text-white/60',
                   )}
                 >
                   {tech}
@@ -242,13 +231,13 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                     key={feat}
                     className={cn(
                       'flex items-start gap-2 text-sm',
-                      dark ? 'text-white/70' : 'text-neutral-600',
+                      'text-neutral-600 dark:text-white/70',
                     )}
                   >
                     <span
                       className={cn(
                         'mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full',
-                        dark ? 'bg-white/30' : 'bg-neutral-mid/50',
+                        'bg-neutral-mid/50 dark:bg-white/30',
                       )}
                     />
                     {feat}
@@ -267,9 +256,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                     rel="noopener noreferrer"
                     className={cn(
                       'inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-4 py-2 font-mono text-xs transition-colors duration-150 md:min-h-0',
-                      dark
-                        ? 'bg-white text-neutral-900 hover:bg-white/90'
-                        : 'bg-neutral-900 text-white hover:bg-neutral-800',
+                      'bg-neutral-900 text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-white/90',
                     )}
                   >
                     Live ansehen
@@ -298,9 +285,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                     rel="noopener noreferrer"
                     className={cn(
                       'inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-4 py-2 font-mono text-xs transition-colors duration-150 md:min-h-0',
-                      dark
-                        ? 'bg-white/10 text-white hover:bg-white/15'
-                        : 'bg-black/5 text-neutral-900 hover:bg-black/10',
+                      'bg-black/5 text-neutral-900 hover:bg-black/10 dark:bg-white/10 dark:text-white dark:hover:bg-white/15',
                     )}
                   >
                     GitHub
