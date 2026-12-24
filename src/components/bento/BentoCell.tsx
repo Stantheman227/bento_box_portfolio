@@ -81,9 +81,12 @@ interface BentoCellProps {
   icon?: LucideIcon
   /** Depth layer of the icon — controls size, stroke, tone and hover strength */
   iconDepth?: IconDepth
-  /** Placement, base rotation and tone override for the icon */
+  /** Placement and base rotation for the icon (its colour is --tile-icon) */
   iconClassName?: string
-  /** Background brightness — picks a readable colour for the expand icon. */
+  /**
+   * Background brightness in light mode — picks a readable colour for the expand
+   * icon. In the night version every cell is dark, so the icon is white there.
+   */
   tone?: 'dark' | 'light'
   expandable?: boolean
 }
@@ -149,11 +152,14 @@ function expandedRect(grid: HTMLElement): Rect {
 }
 
 /**
- * Content-less copy of the cell's background that does the actual growing / shrinking.
+ * Content-less copy of the cell's background and line that does the actual growing / shrinking.
  * Fixed + portalled to <body> so it can sit above the sibling cells but below the cell itself.
  */
 function createGhost(cell: HTMLElement, rect: Rect, clip: string) {
-  const bg = getComputedStyle(cell).backgroundColor
+  const cs = getComputedStyle(cell)
+  const bg = cs.backgroundColor
+  // The ghost has the expanded size, so the line sits where the expanded cell shows it.
+  const line = cs.getPropertyValue('--tile-line').trim()
   const ghost = document.createElement('div')
   ghost.setAttribute('aria-hidden', 'true')
   Object.assign(ghost.style, {
@@ -165,6 +171,7 @@ function createGhost(cell: HTMLElement, rect: Rect, clip: string) {
     borderRadius: `${CELL_RADIUS}px`,
     background: bg && bg !== 'rgba(0, 0, 0, 0)' ? bg : '#09090B', // photo cell has no bg colour
     clipPath: clip,
+    boxShadow: line ? `inset 0 0 0 1px ${line}` : '',
     zIndex: '30',
     pointerEvents: 'none',
   })
@@ -350,9 +357,15 @@ export default function BentoCell({
         // `isolate` creates a stacking context so the background icon (-z-10) sits
         // above the cell background but below all in-flow content
         'group/cell relative isolate min-w-0 overflow-hidden rounded-2xl p-5 lg:p-4 xl:p-6',
+        // Ground and line come from the cell's colour roles. The line is an inset
+        // shadow, not a border: no size change, follows the radius, doesn't scroll.
+        'bg-tile shadow-[inset_0_0_0_1px_var(--tile-line)]',
         interactive && 'cursor-pointer',
         className,
         (raised || isActive) && 'z-40',
+        // While the ghost grows / shrinks behind the cell, the small cell's line
+        // would show as a rectangle inside the moving surface.
+        raised && !isActive && 'shadow-none',
         // Expanded below lg: fill the viewport instead of the (scrolling) grid.
         isActive && 'max-lg:!h-[calc(100dvh-3rem)] max-lg:overflow-y-auto',
         // Behind an expanded cell: invisible on desktop (avoids anti-aliased edges bleeding
@@ -367,7 +380,7 @@ export default function BentoCell({
           strokeWidth={depth.strokeWidth}
           className={cn(
             'pointer-events-none absolute -z-10 aspect-square w-auto',
-            'text-black/[0.14] transition-transform',
+            'text-tile-icon transition-transform',
             depth.className,
             // Default placement only when the cell doesn't define its own
             iconClassName ?? '-bottom-[6%] -right-[4%]',
@@ -412,7 +425,7 @@ function ExpandButton({ expanded, tone, label, onClick }: ExpandButtonProps) {
         'focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2',
         tone === 'dark'
           ? 'text-white focus-visible:outline-white'
-          : 'text-neutral-black focus-visible:outline-neutral-black',
+          : 'text-neutral-black focus-visible:outline-neutral-black dark:text-white dark:focus-visible:outline-white',
       )}
     >
       <svg

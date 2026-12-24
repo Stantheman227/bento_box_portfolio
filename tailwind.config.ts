@@ -7,6 +7,14 @@ export default {
     extend: {
       colors: {
         page: 'var(--page)',
+        // Per-cell colour roles, set by the .tile-* classes in index.css.
+        // Plain variables, so they take no /opacity modifier.
+        tile: {
+          DEFAULT: 'var(--tile-bg)',
+          line: 'var(--tile-line)',
+          accent: 'var(--tile-accent)',
+          icon: 'var(--tile-icon)',
+        },
         bento: {
           blue: '#3B5BFF',
           orange: '#FB5607',

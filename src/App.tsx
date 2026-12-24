@@ -27,7 +27,7 @@ const ChatCell = lazy(() => import('./components/bento/cells/ChatCell'))
 function ChatFallback() {
   return (
     <div className="flex h-full items-center justify-center">
-      <span className="font-mono text-xs text-gray-500">
+      <span className="font-mono text-xs text-gray-500 dark:text-white/60">
         Lade KI-Assistent...
       </span>
     </div>
@@ -61,7 +61,7 @@ export default function App() {
               icon={BriefcaseBusiness}
               iconDepth="mid"
               iconClassName="-bottom-[8%] -right-[4%] -rotate-12"
-              className="flex flex-col justify-between bg-bento-orange"
+              className="tile-stats flex flex-col justify-between"
             >
               <StatsCell />
             </BentoCell>
@@ -84,7 +84,7 @@ export default function App() {
               icon={MessageCircle}
               iconDepth="mid"
               iconClassName="-bottom-[3%] -right-[1%] h-[70%] max-h-52 rotate-[8deg]"
-              className="bg-bento-blue"
+              className="tile-chat"
             >
               <Suspense fallback={<ChatFallback />}>
                 <ChatCell />
@@ -98,8 +98,8 @@ export default function App() {
               ariaLabel="Über mich"
               icon={Workflow}
               iconDepth="far"
-              iconClassName="-bottom-[22%] right-[3%] -rotate-6 text-white/[0.12]"
-              className="flex flex-col justify-end bg-neutral-black"
+              iconClassName="-bottom-[22%] right-[3%] -rotate-6"
+              className="tile-about flex flex-col justify-end"
             >
               <AboutCell />
             </BentoCell>
@@ -112,7 +112,7 @@ export default function App() {
               icon={Layers}
               iconDepth="far"
               iconClassName="-bottom-[2%] -right-[10%] rotate-12"
-              className="flex flex-col bg-bento-sky"
+              className="tile-projects flex flex-col"
             >
               <ProjectsCell onProjectClick={setSelectedProject} />
             </BentoCell>
@@ -125,7 +125,7 @@ export default function App() {
               icon={AtSign}
               iconDepth="far"
               iconClassName="-right-[8%] top-[2%] -rotate-[14deg]"
-              className="flex flex-col justify-between bg-bento-pink"
+              className="tile-social flex flex-col justify-between"
             >
               <SocialCell />
             </BentoCell>
@@ -137,9 +137,9 @@ export default function App() {
               ariaLabel="Kontaktformular"
               icon={Send}
               iconDepth="near"
-              iconClassName="right-[6%] top-[5%] -rotate-[18deg] text-black/[0.07]"
+              iconClassName="right-[6%] top-[5%] -rotate-[18deg]"
               tone="light"
-              className="flex flex-col justify-between bg-neutral-light"
+              className="tile-contact flex flex-col justify-between"
             >
               <StatusCell />
             </BentoCell>

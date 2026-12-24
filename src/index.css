@@ -6,6 +6,11 @@
   :root {
     color-scheme: light;
     --page: #ffffff;
+    /* Cell colour roles: defaults for cells without a .tile-* class. */
+    --tile-bg: transparent;
+    --tile-line: transparent;
+    --tile-accent: #ffffff;
+    --tile-icon: rgb(0 0 0 / 0.14);
   }
 
   .dark {
@@ -46,6 +51,93 @@
 }
 
 @layer components {
+  /* ─── Cell colour roles ───
+     Light: the strong colour fills the cell and there is no line.
+     Night: a deep tint of the same colour with a 1px line in that colour. */
+  .tile-stats {
+    --tile-bg: #fb5607;
+    --tile-line: transparent;
+    --tile-accent: #ffffff;
+    --tile-icon: rgb(0 0 0 / 0.14);
+  }
+
+  .dark .tile-stats {
+    --tile-bg: #24130a;
+    --tile-line: rgb(251 86 7 / 0.4);
+    --tile-accent: #ff8a4c;
+    --tile-icon: rgb(251 86 7 / 0.16);
+  }
+
+  .tile-projects {
+    --tile-bg: #3a86ff;
+    --tile-line: transparent;
+    --tile-accent: #ffffff;
+    --tile-icon: rgb(0 0 0 / 0.14);
+  }
+
+  .dark .tile-projects {
+    --tile-bg: #0b1a30;
+    --tile-line: rgb(58 134 255 / 0.4);
+    --tile-accent: #7db0ff;
+    --tile-icon: rgb(58 134 255 / 0.16);
+  }
+
+  .tile-chat {
+    --tile-bg: #3b5bff;
+    --tile-line: transparent;
+    --tile-accent: #ffffff;
+    --tile-icon: rgb(0 0 0 / 0.14);
+  }
+
+  .dark .tile-chat {
+    --tile-bg: #0d1230;
+    --tile-line: rgb(59 91 255 / 0.5);
+    --tile-accent: #8c9dff;
+    --tile-icon: rgb(59 91 255 / 0.2);
+  }
+
+  .tile-social {
+    --tile-bg: #ff006e;
+    --tile-line: transparent;
+    --tile-accent: #ffffff;
+    --tile-icon: rgb(0 0 0 / 0.14);
+  }
+
+  .dark .tile-social {
+    --tile-bg: #2a0a19;
+    --tile-line: rgb(255 0 110 / 0.4);
+    --tile-accent: #ff5c9d;
+    --tile-icon: rgb(255 0 110 / 0.16);
+  }
+
+  .tile-about {
+    --tile-bg: #09090b;
+    --tile-line: transparent;
+    --tile-accent: #ffffff;
+    --tile-icon: rgb(255 255 255 / 0.12);
+  }
+
+  .dark .tile-about {
+    --tile-bg: #141416;
+    --tile-line: rgb(255 255 255 / 0.1);
+    --tile-accent: #ffffff;
+    --tile-icon: rgb(255 255 255 / 0.06);
+  }
+
+  .tile-contact {
+    --tile-bg: #f4f4f6;
+    --tile-line: transparent;
+    --tile-accent: #ffffff;
+    --tile-icon: rgb(0 0 0 / 0.07);
+  }
+
+  .dark .tile-contact {
+    --tile-bg: #18181b;
+    --tile-line: rgb(255 255 255 / 0.1);
+    --tile-accent: #ffffff;
+    --tile-icon: rgb(255 255 255 / 0.06);
+  }
+
   /* ─── Bento Grid ─── */
   .bento-grid {
     display: grid;
