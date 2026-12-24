@@ -53,7 +53,9 @@
 @layer components {
   /* ─── Cell colour roles ───
      Light: the strong colour fills the cell and there is no line.
-     Night: a deep tint of the same colour with a 1px line in that colour. */
+     Night: a deep tint of the same colour with a 1px line in that colour.
+     The night --tile-icon alphas keep text that crosses the decorative icon
+     above 4.5:1; re-measure before raising one. */
   .tile-stats {
     --tile-bg: #fb5607;
     --tile-line: transparent;
@@ -65,7 +67,7 @@
     --tile-bg: #24130a;
     --tile-line: rgb(251 86 7 / 0.4);
     --tile-accent: #ff8a4c;
-    --tile-icon: rgb(251 86 7 / 0.16);
+    --tile-icon: rgb(251 86 7 / 0.115);
   }
 
   .tile-projects {
@@ -79,7 +81,7 @@
     --tile-bg: #0b1a30;
     --tile-line: rgb(58 134 255 / 0.4);
     --tile-accent: #7db0ff;
-    --tile-icon: rgb(58 134 255 / 0.16);
+    --tile-icon: rgb(58 134 255 / 0.1);
   }
 
   .tile-chat {
@@ -107,7 +109,7 @@
     --tile-bg: #2a0a19;
     --tile-line: rgb(255 0 110 / 0.4);
     --tile-accent: #ff5c9d;
-    --tile-icon: rgb(255 0 110 / 0.16);
+    --tile-icon: rgb(255 0 110 / 0.1);
   }
 
   .tile-about {
