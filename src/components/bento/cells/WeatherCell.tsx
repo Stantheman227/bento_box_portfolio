@@ -1,15 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import {
-  Cloud,
-  CloudFog,
-  CloudLightning,
-  CloudRain,
-  CloudSnow,
-  Moon,
-  Sun,
-  type LucideIcon,
-} from 'lucide-react'
 import { useReducedMotion } from '../../../hooks/useReducedMotion'
 import { useWeather } from '../../../hooks/useWeather'
 import { cn } from '../../../lib/utils'
@@ -17,11 +7,8 @@ import {
   WEATHER_PLACE,
   weatherKind,
   weatherLabel,
-  type WeatherDay,
-  type WeatherHour,
   type WeatherKind,
 } from '../../../lib/weather'
-import { useBentoExpand } from '../expandContext'
 
 /** Grid area of this cell — must match the `area` prop in App.tsx and index.css. */
 export const WEATHER_AREA = 'weather'
@@ -67,19 +54,6 @@ function previewScene(): Scene | null {
   return SCENES.find((s) => s.slug === value?.toLowerCase())?.scene ?? null
 }
 
-const KIND_ICON: Record<WeatherKind, LucideIcon> = {
-  clear: Sun,
-  cloudy: Cloud,
-  fog: CloudFog,
-  rain: CloudRain,
-  snow: CloudSnow,
-  thunder: CloudLightning,
-}
-function iconFor(code: number, isDay: boolean): LucideIcon {
-  const kind = weatherKind(code)
-  return kind === 'clear' && !isDay ? Moon : KIND_ICON[kind]
-}
-
 /**
  * From lg up the grid fills the viewport, so a small cell is roughly 28vh tall while its
  * width follows the viewport width. Type sized by breakpoint alone overflows in a wide but
@@ -93,26 +67,13 @@ const fitCondition =
 
 const deg = (value: number) => `${Math.round(value)}°`
 
-const weekday = new Intl.DateTimeFormat('de-DE', {
-  weekday: 'short',
-  timeZone: 'UTC',
-})
-/** "2026-12-21" → "Mo" (noon UTC keeps the calendar day stable in every time zone). */
-const dayName = (date: string) =>
-  weekday.format(new Date(`${date}T12:00:00Z`)).replace('.', '')
-
 const label = 'font-mono text-[10px] uppercase tracking-widest text-white/85'
-/** Dark glass: white type keeps its contrast even over a bright sky. */
-const pane =
-  'rounded-xl border border-white/10 bg-neutral-black/55 p-4 backdrop-blur-md xl:p-5'
 /** Soft halo in neutral-black — holds the type together while the clouds move behind it. */
 const halo = '[text-shadow:0_1px_2px_rgb(9_9_11/0.55),0_0_18px_rgb(9_9_11/0.4)]'
 
 export default function WeatherCell() {
   const weather = useWeather()
   const reduced = useReducedMotion()
-  const { activeArea, lockArea } = useBentoExpand()
-  const expanded = activeArea === WEATHER_AREA
   const videoRef = useRef<HTMLVideoElement>(null)
 
   const report = weather.status === 'ready' ? weather.report : null
@@ -125,9 +86,7 @@ export default function WeatherCell() {
   const [testing] = useState(() => import.meta.env.DEV || testScene !== null)
   const scene = testScene ?? liveScene
 
-  // The expand bubble animates clip-path, which is not GPU-composited — keep the
-  // decoder quiet while any cell is growing or shrinking, and while this one is hidden.
-  const playing = !reduced && (lockArea === null || expanded)
+  const playing = !reduced
   useEffect(() => {
     const video = videoRef.current
     if (!video) return
@@ -167,31 +126,39 @@ export default function WeatherCell() {
           )}
         </div>
         {/* Keeps the type readable on any sky: dark where the text sits (bottom left
-            and along the top), clear towards the tower and the sky on the right. */}
+            and along the top), clear towards the tower and the sky on the right.
+            Only the top right corner is shaded again, for the Open-Meteo credit. */}
         <div className="absolute inset-0 bg-gradient-to-tr from-neutral-black/85 via-neutral-black/30 to-neutral-black/5" />
         <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-neutral-black/50 to-transparent" />
+        <div className="absolute right-0 top-0 h-24 w-56 bg-[radial-gradient(100%_100%_at_100%_0,rgb(9_9_11/0.45)_60%,transparent)]" />
       </div>
 
       <div
         className={cn(
           'flex h-full min-h-[180px] flex-col justify-between gap-6 lg:min-h-0',
           halo,
-          expanded &&
-            'lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:gap-10',
         )}
       >
         <div className="flex flex-1 flex-col justify-between gap-3">
-          <h2 className={cn(label, expanded && 'md:text-xs')}>
-            {WEATHER_PLACE.name}, jetzt
-          </h2>
+          <div className="flex justify-between">
+            <h2 className={label}>{WEATHER_PLACE.name}, jetzt</h2>
+            <a
+              href="https://open-meteo.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Wetterdaten von Open-Meteo"
+              className={cn(label, 'underline underline-offset-2')}
+            >
+              Open-Meteo
+            </a>
+          </div>
 
           <div>
             <p
               className={cn(
                 'font-display text-white',
-                expanded
-                  ? 'text-[7rem] md:text-[10rem] xl:text-[13rem]'
-                  : ['text-6xl md:text-7xl', fitTemperature],
+                'text-6xl md:text-7xl',
+                fitTemperature,
                 // Important: text-6xl & co. bring their own line-height, and the responsive
                 // ones (md:text-7xl) would win over a plain leading class.
                 '!leading-[0.8]',
@@ -202,9 +169,8 @@ export default function WeatherCell() {
             <p
               className={cn(
                 'mt-2 font-display uppercase text-white',
-                expanded
-                  ? 'text-3xl md:text-5xl'
-                  : ['text-xl md:text-2xl lg:text-xl', fitCondition],
+                'text-xl md:text-2xl lg:text-xl',
+                fitCondition,
                 '!leading-[0.9]',
               )}
             >
@@ -215,38 +181,12 @@ export default function WeatherCell() {
                   : 'Wetter lädt'}
             </p>
             {now && (
-              <p
-                className={cn(
-                  'mt-2 font-mono uppercase tracking-wide text-white/90',
-                  expanded
-                    ? 'text-xs md:text-sm'
-                    : 'text-[11px] lg:text-[10px] xl:text-[11px]',
-                )}
-              >
+              <p className="mt-2 font-mono text-[11px] uppercase tracking-wide text-white/90 lg:text-[10px] xl:text-[11px]">
                 Gefühlt {deg(now.apparent)} · Wind {Math.round(now.wind)} km/h
-                {expanded && ` · Luftfeuchte ${Math.round(now.humidity)} %`}
               </p>
             )}
           </div>
         </div>
-
-        {expanded && report && (
-          <div className="flex flex-col justify-end gap-3 xl:gap-4">
-            <Hours hours={report.hours} />
-            <Days days={report.days} />
-            <p className="font-mono text-[10px] uppercase tracking-wide text-white/80">
-              Wetterdaten von{' '}
-              <a
-                href="https://open-meteo.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline underline-offset-2 hover:text-white"
-              >
-                Open-Meteo
-              </a>
-            </p>
-          </div>
-        )}
       </div>
     </>
   )
@@ -299,88 +239,5 @@ function SceneSwitcher({
       ))}
     </div>,
     document.body,
-  )
-}
-
-function Hours({ hours }: { hours: WeatherHour[] }) {
-  if (hours.length === 0) return null
-  return (
-    <section className={pane} aria-label="Nächste Stunden">
-      <h3 className={label}>Nächste Stunden</h3>
-      <ol className="mt-3 flex justify-between gap-2 overflow-x-auto">
-        {hours.map((hour, i) => {
-          const Icon = iconFor(hour.code, hour.isDay)
-          return (
-            <li
-              key={hour.time}
-              className="flex min-w-10 flex-col items-center gap-1.5"
-            >
-              <span className="font-mono text-[11px] uppercase text-white/80">
-                {i === 0 ? 'Jetzt' : `${hour.time.slice(11, 13)} Uhr`}
-              </span>
-              <Icon
-                aria-label={weatherLabel(hour.code)}
-                className="h-5 w-5 text-white"
-                strokeWidth={1.5}
-              />
-              <span className="font-display text-2xl leading-none text-white">
-                {deg(hour.temperature)}
-              </span>
-              {/* Fixed height so the columns line up whether or not rain is likely */}
-              <span className="h-3.5 font-mono text-[10px] text-white/80">
-                {hour.precipitation >= 20 &&
-                  `${Math.round(hour.precipitation)} %`}
-              </span>
-            </li>
-          )
-        })}
-      </ol>
-    </section>
-  )
-}
-
-function Days({ days }: { days: WeatherDay[] }) {
-  if (days.length === 0) return null
-  const low = Math.min(...days.map((d) => d.min))
-  const high = Math.max(...days.map((d) => d.max))
-  const span = Math.max(high - low, 1)
-
-  return (
-    <section className={pane} aria-label="Nächste Tage">
-      <h3 className={label}>Nächste Tage</h3>
-      <ol className="mt-3 flex flex-col gap-2">
-        {days.map((day, i) => {
-          const Icon = iconFor(day.code, true)
-          return (
-            <li key={day.date} className="flex items-center gap-3">
-              <span className="w-12 font-mono text-xs uppercase text-white/80">
-                {i === 0 ? 'Heute' : dayName(day.date)}
-              </span>
-              <Icon
-                aria-label={weatherLabel(day.code)}
-                className="h-4 w-4 shrink-0 text-white"
-                strokeWidth={1.5}
-              />
-              <span className="w-9 text-right font-display text-xl leading-none text-white/70">
-                {deg(day.min)}
-              </span>
-              {/* Where this day's range sits within the coldest and warmest of the five */}
-              <span className="relative h-1 flex-1 rounded-full bg-white/20">
-                <span
-                  className="absolute inset-y-0 rounded-full bg-white/85"
-                  style={{
-                    left: `${((day.min - low) / span) * 100}%`,
-                    right: `${((high - day.max) / span) * 100}%`,
-                  }}
-                />
-              </span>
-              <span className="w-9 font-display text-xl leading-none text-white">
-                {deg(day.max)}
-              </span>
-            </li>
-          )
-        })}
-      </ol>
-    </section>
   )
 }

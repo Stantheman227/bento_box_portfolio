@@ -1,4 +1,4 @@
-import type { Variants, Transition } from 'framer-motion'
+import type { Variants } from 'framer-motion'
 
 const expoOut = [0.16, 1, 0.3, 1] as const
 
@@ -31,47 +31,6 @@ export const gridStagger: Variants = {
       delayChildren: 0.2,
     },
   },
-}
-
-// ─── Expand / collapse of a single bento cell ───
-
-export const CELL_RADIUS = 16 // matches rounded-2xl
-
-// Plain WAAPI timings (Element.animate) for the bubble growing / shrinking.
-// (Derived type instead of the DOM global `KeyframeAnimationOptions`, which this ESLint setup flags as undefined.)
-export type WaapiOptions = Exclude<
-  Parameters<Element['animate']>[1],
-  number | undefined
->
-
-export const expandTiming: WaapiOptions = {
-  duration: 600,
-  easing: 'cubic-bezier(0.65, 0, 0.35, 1)', // easeInOutCubic: calm start, calm landing
-  fill: 'both',
-}
-export const collapseTiming: WaapiOptions = {
-  duration: 500,
-  easing: 'cubic-bezier(0.65, 0, 0.35, 1)',
-  fill: 'both',
-}
-
-/** Content swap once the bubble has reached its final size (total stays well under 1s). */
-export const contentOutTiming: WaapiOptions = {
-  duration: 150,
-  easing: 'ease-in',
-  fill: 'forwards',
-}
-export const contentInTiming: WaapiOptions = {
-  duration: 350,
-  delay: 100,
-  easing: 'ease-out',
-  fill: 'backwards',
-}
-
-export const cellHoverSpring: Transition = {
-  type: 'spring',
-  stiffness: 400,
-  damping: 25,
 }
 
 // ─── Modal animations ───

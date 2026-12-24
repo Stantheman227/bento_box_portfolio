@@ -40,8 +40,6 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
   useEffect(() => {
     const handleKey = (e: globalThis.KeyboardEvent) => {
       if (e.key !== 'Escape') return
-      // The modal sits on top of an expanded bento cell, whose own Escape
-      // listener (on window) would close it too. Consume the key here.
       e.preventDefault()
       e.stopPropagation()
       onClose()
