@@ -6,7 +6,7 @@ export default async function handler(req: Request) {
   }
 
   try {
-    const res = await fetch('https://api.github.com/users/piotrgosiewski', {
+    const res = await fetch('https://api.github.com/users/Stantheman227', {
       headers: { Accept: 'application/vnd.github.v3+json' },
     })
 

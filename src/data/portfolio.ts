@@ -12,7 +12,7 @@ export const personalInfo = {
   location: 'Hamburg, DE',
   timezone: 'Europe/Berlin',
   available: true,
-  email: 'hello@piotr.dev',
+  email: 'Piotr.Gosiewski@hotmail.de',
 } as const
 
 export const focusAreas = [
@@ -39,7 +39,7 @@ export const experience = [
   {
     year: '2025',
     company: 'OMR Education',
-    position: 'Frontend Developer & Automation Engineer',
+    position: 'AI Engineer',
     url: 'https://education.omr.com',
   },
   {
@@ -139,7 +139,7 @@ export const projects: Project[] = [
       'Framer Motion Animationen',
       'Dark/Light Theme',
     ],
-    repoUrl: 'https://github.com/piotrgosiewski/piotrgosiewski',
+    repoUrl: 'https://github.com/Stantheman227/bento_box_portfolio',
   },
   {
     id: 'bpm-trainer',
@@ -195,10 +195,11 @@ export const projects: Project[] = [
 ]
 
 export const socials = [
-  { label: 'LinkedIn', url: 'https://linkedin.com/in/piotrgosiewski' },
-  { label: 'GitHub', url: 'https://github.com/piotrgosiewski' },
-  { label: 'Instagram', url: 'https://instagram.com/piotrgosiewski' },
-  { label: 'Email', url: 'mailto:hello@piotr.dev' },
+  { label: 'LinkedIn', url: 'https://www.linkedin.com/in/piotr-gosiewski/' },
+  { label: 'GitHub', url: 'https://github.com/Stantheman227' },
+  { label: 'Instagram', url: 'https://www.instagram.com/itsstanagain/' },
+  { label: 'Lichess', url: 'https://lichess.org/@/itsstanagain' },
+  { label: 'Email', url: `mailto:${personalInfo.email}` },
 ] as const
 
 export const suggestedQuestions = [
