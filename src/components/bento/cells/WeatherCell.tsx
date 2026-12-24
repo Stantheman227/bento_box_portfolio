@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { useReducedMotion } from '../../../hooks/useReducedMotion'
 import { useWeather } from '../../../hooks/useWeather'
 import { cn } from '../../../lib/utils'
+import { useScene } from '../sceneContext'
 import {
   WEATHER_PLACE,
   weatherKind,
@@ -74,6 +75,7 @@ const halo = '[text-shadow:0_1px_2px_rgb(9_9_11/0.55),0_0_18px_rgb(9_9_11/0.4)]'
 export default function WeatherCell() {
   const weather = useWeather()
   const reduced = useReducedMotion()
+  const { target } = useScene()
   const videoRef = useRef<HTMLVideoElement>(null)
 
   const report = weather.status === 'ready' ? weather.report : null
@@ -86,7 +88,7 @@ export default function WeatherCell() {
   const [testing] = useState(() => import.meta.env.DEV || testScene !== null)
   const scene = testScene ?? liveScene
 
-  const playing = !reduced
+  const playing = !reduced && target === null
   useEffect(() => {
     const video = videoRef.current
     if (!video) return

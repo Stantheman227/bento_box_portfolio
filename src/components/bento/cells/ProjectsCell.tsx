@@ -1,22 +1,58 @@
+import { useRef } from 'react'
+import { ArrowLeft } from 'lucide-react'
 import { projects, type Project } from '../../../data/portfolio'
+import { cn } from '../../../lib/utils'
+import { useScene } from '../sceneContext'
 
 interface ProjectsCellProps {
+  /** Below 1024px, where a project opens in a window. */
   onProjectClick: (project: Project) => void
 }
 
 export default function ProjectsCell({ onProjectClick }: ProjectsCellProps) {
+  const { target, desktop, open, home } = useScene()
+  const listRef = useRef<HTMLDivElement>(null)
+
+  const goBack = () => {
+    // The button is about to disappear and would take the focus with it.
+    listRef.current
+      ?.querySelector<HTMLElement>(`[data-project="${target}"]`)
+      ?.focus()
+    home()
+  }
+
   return (
     <>
+      <button
+        type="button"
+        onClick={goBack}
+        aria-label="Zurück zur Übersicht"
+        className={cn(
+          'absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-md text-white',
+          'focus-visible:outline focus-visible:outline-2 focus-visible:outline-white',
+          target === null && 'invisible',
+        )}
+      >
+        <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+      </button>
+
       <span className="font-mono text-[10px] uppercase tracking-widest text-white/60">
         Ausgewählte Arbeiten
       </span>
 
-      <div className="mt-3 flex flex-1 flex-col justify-start gap-0 lg:justify-between">
+      <div
+        ref={listRef}
+        className="mt-3 flex flex-1 flex-col justify-start gap-0 lg:justify-between"
+      >
         {projects.map((project, i) => (
           <button
             type="button"
             key={project.title}
-            onClick={() => onProjectClick(project)}
+            data-project={project.id}
+            onClick={(event) => {
+              if (desktop) open(project.id, event.currentTarget)
+              else onProjectClick(project)
+            }}
             className={[
               'group/proj flex items-center gap-2.5',
               'cursor-pointer text-left w-full',
@@ -27,6 +63,8 @@ export default function ProjectsCell({ onProjectClick }: ProjectsCellProps) {
               // Active state for touch devices
               'active:bg-white/5 lg:active:bg-transparent',
               'transition-colors duration-150',
+              // Darker, not lighter: that raises the contrast of the white type
+              project.id === target ? 'bg-black/15' : '',
             ].join(' ')}
           >
             {/* Thumbnail / color block */}

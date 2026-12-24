@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { AnimatePresence, LazyMotion, domAnimation } from 'framer-motion'
 import {
   AtSign,
@@ -11,6 +11,7 @@ import {
 import type { Project } from './data/portfolio'
 import ProjectModal from './components/modal/ProjectModal'
 import { ThemeProvider } from './contexts/ThemeContext'
+import { DESKTOP_QUERY, useMediaQuery } from './hooks/useMediaQuery'
 import Nav from './components/layout/Nav'
 import BentoGrid from './components/bento/BentoGrid'
 import BentoCell from './components/bento/BentoCell'
@@ -36,6 +37,12 @@ function ChatFallback() {
 
 export default function App() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null)
+  const desktop = useMediaQuery(DESKTOP_QUERY)
+
+  // The project window exists below 1024px only.
+  useEffect(() => {
+    if (desktop) setSelectedProject(null)
+  }, [desktop])
 
   return (
     <ThemeProvider>

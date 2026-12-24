@@ -19,8 +19,11 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    /* The parts of a bubble keep their own transitions, or a switch in mid-flight
+       would send them straight to their target. */
     .theme-switching,
-    .theme-switching * {
+    .theme-switching
+      *:not(.bento-shell, .bento-surface, .bento-home, .bento-role) {
       transition:
         background-color 200ms ease,
         color 200ms ease,
@@ -246,5 +249,86 @@
 @media (min-width: 1536px) {
   .bento-grid {
     --gap: 20px;
+  }
+}
+
+/* ─── Re-sort: the bubbles take the places of another scene ───
+   Timings that JavaScript shares stand in RESORT (src/lib/animations.ts):
+   the content fades out within fadeOutMs and is swapped after swapMs. */
+.role-text {
+  --tile-bg: #09090b;
+  --tile-line: transparent;
+}
+
+.dark .role-text {
+  --tile-bg: #141416;
+  --tile-line: rgb(255 255 255 / 0.1);
+}
+
+.bento-surface {
+  /* opacity and transform run here only for a bubble that is called back before it
+     was gone: it recovers before the new content fades in. */
+  transition:
+    background-color var(--ground-fade, 400ms ease),
+    box-shadow 300ms ease,
+    opacity 200ms ease,
+    transform 200ms ease;
+}
+
+.bento-home {
+  transition: opacity 150ms ease;
+}
+
+/* The photo covers its bubble, and a dark ground would show through its smoothed
+   edge. So there is none while the home page rests. It has to be there at once when
+   the photo starts to fade out, and until it has faded in again. */
+.bento-surface.tile-name {
+  --ground-fade: 0s;
+}
+
+.bento-surface.tile-name.is-resting {
+  --tile-bg: transparent;
+  --ground-fade: 0s 150ms;
+}
+
+@media (min-width: 1024px) {
+  /* Leaves once its content has faded out, so visible content is never scaled. The
+     ground waits until the bubble is gone. */
+  .bento-surface.is-away {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      background-color 400ms ease 450ms,
+      box-shadow 300ms ease 450ms,
+      opacity 300ms ease 150ms,
+      transform 300ms ease 150ms,
+      visibility 0s 450ms;
+  }
+
+  /* Returns at its new place, after the others: only a fade, no growing. The class is
+     gone after one frame, the fade it has started runs on. */
+  .is-placing .bento-surface {
+    transition:
+      background-color 400ms ease,
+      box-shadow 300ms ease,
+      opacity 300ms ease 400ms;
+  }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .bento-shell {
+    transition:
+      left var(--resort-flight) var(--resort-ease),
+      top var(--resort-flight) var(--resort-ease),
+      width var(--resort-flight) var(--resort-ease),
+      height var(--resort-flight) var(--resort-ease);
+  }
+
+  .bento-shell.is-placing {
+    transition: none;
+  }
+
+  .bento-surface.is-away {
+    transform: scale(0.9);
   }
 }

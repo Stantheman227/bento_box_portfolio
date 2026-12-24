@@ -1,9 +1,17 @@
-import type { ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import type { ReactNode, RefObject } from 'react'
 import { motion, type MotionStyle } from 'framer-motion'
 import type { LucideIcon } from 'lucide-react'
 import { cellEntrance } from '../../lib/animations'
 import { cn } from '../../lib/utils'
-import { HOME, PROJECTS_SLOT, type BubbleId } from './scenes'
+import { useScene } from './sceneContext'
+import {
+  HOME,
+  PROJECTS_SLOT,
+  slotFor,
+  type BubbleId,
+  type Slot,
+} from './scenes'
 
 /**
  * Depth layers for the decorative background icon (aerial perspective):
@@ -41,6 +49,59 @@ const iconDepthStyles: Record<
       'motion-safe:group-hover/cell:rotate-0 motion-safe:group-hover/cell:scale-[1.15] motion-safe:group-hover/cell:-translate-y-4',
     ),
   },
+}
+
+/** A bubble that leaves is invisible after this time (.is-away in index.css), plus a margin. */
+const GONE_MS = 500
+
+interface Placement {
+  slot: Slot
+  /** No slot in the target scene: the bubble stays where it was last and fades out. */
+  away: boolean
+  /** Back from being gone: takes its new place without a transition. */
+  placing: boolean
+  /** On its way to another place. */
+  moving: boolean
+  shellRef: RefObject<HTMLDivElement>
+}
+
+/** Follows the target scene. The projects tile always keeps its place. */
+function usePlacement(area: BentoCellProps['area']): Placement {
+  const { target, flying } = useScene()
+  const wanted = area === 'projects' ? PROJECTS_SLOT : slotFor(area, target)
+  const away = wanted === null
+  const shellRef = useRef<HTMLDivElement>(null)
+
+  const [last, setLast] = useState<Slot>(wanted ?? PROJECTS_SLOT)
+  const [gone, setGone] = useState(false)
+  const [moving, setMoving] = useState(false)
+  const slot = wanted ?? last
+  const placing = gone && !away
+
+  if (slot !== last) {
+    setLast(slot)
+    setMoving(!placing)
+  } else if (moving && !flying) {
+    setMoving(false)
+  }
+
+  // Not before the bubble has faded out: one that is called back earlier is still
+  // visible and must turn around in the air instead of jumping.
+  useEffect(() => {
+    if (!away) return
+    const timer = window.setTimeout(() => setGone(true), GONE_MS)
+    return () => window.clearTimeout(timer)
+  }, [away])
+
+  useLayoutEffect(() => {
+    if (!placing) return
+    // Makes the browser adopt the new place while transitions are still off.
+    shellRef.current?.getBoundingClientRect()
+    const frame = requestAnimationFrame(() => setGone(false))
+    return () => cancelAnimationFrame(frame)
+  }, [placing])
+
+  return { slot, away, placing, moving, shellRef }
 }
 
 interface BentoCellProps {
@@ -81,11 +142,30 @@ export default function BentoCell({
 }: BentoCellProps) {
   const MotionComponent = motion[Component] as typeof motion.div
   const depth = iconDepthStyles[iconDepth]
-  const [column, row, width, height] =
-    area === 'projects' ? PROJECTS_SLOT : HOME[area]
+  const { target, shown, contentOn, delays } = useScene()
+  const { slot, away, placing, moving, shellRef } = usePlacement(area)
+  const homeRef = useRef<HTMLDivElement>(null)
+  const isProjects = area === 'projects'
+  const [column, row, width, height] = slot
+  const [, , homeWidth, homeHeight] = isProjects ? PROJECTS_SLOT : HOME[area]
+
+  // The home layer never unmounts, it only steps aside for the project content.
+  const covered = !isProjects && shown !== null
+  const homeVisible = isProjects || (shown === null && contentOn)
+  const resting = target === null && homeVisible
+  const hasRole = covered && slotFor(area, shown) !== null
+
+  // React 18 does not know `inert` as an attribute.
+  useEffect(() => {
+    if (shellRef.current) shellRef.current.inert = away
+  }, [away, shellRef])
+  useEffect(() => {
+    if (homeRef.current) homeRef.current.inert = covered
+  }, [covered])
 
   return (
     <MotionComponent
+      ref={shellRef}
       variants={cellEntrance}
       aria-label={ariaLabel}
       data-bubble={area}
@@ -96,11 +176,18 @@ export default function BentoCell({
           '--r': row,
           '--w': width,
           '--h': height,
-          '--hw': width,
-          '--hh': height,
+          '--hw': homeWidth,
+          '--hh': homeHeight,
+          transitionDelay: `${(!isProjects && delays[area]) || 0}ms`,
         } as MotionStyle
       }
-      className={cn('bento-shell group/cell min-w-0', shellClassName)}
+      className={cn(
+        'bento-shell group/cell min-w-0',
+        // Overshooting bubbles disappear below the projects tile
+        isProjects ? 'z-20' : moving && 'z-10',
+        placing && 'is-placing',
+        shellClassName,
+      )}
     >
       <div
         className={cn(
@@ -108,15 +195,21 @@ export default function BentoCell({
           // Ground and line come from the cell's colour roles. The line is an inset
           // shadow, not a border: no size change, follows the radius, doesn't scroll.
           'bg-tile shadow-[inset_0_0_0_1px_var(--tile-line)]',
-          tile,
+          // Swapped, never added: one colour role at a time
+          hasRole ? 'role-text' : tile,
+          resting && 'is-resting',
+          away && 'is-away',
         )}
       >
         <div
+          ref={homeRef}
           className={cn(
             // `isolate` creates a stacking context so the background icon (-z-10)
             // sits above the surface but below all in-flow content
             'bento-home relative isolate h-full p-5 lg:p-4 xl:p-6',
             tile,
+            !homeVisible && 'opacity-0',
+            covered && 'invisible',
             className,
           )}
         >

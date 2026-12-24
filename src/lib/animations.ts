@@ -33,6 +33,19 @@ export const gridStagger: Variants = {
   },
 }
 
+/** The bubbles re-sort for a project. The matching fades stand at the end of index.css. */
+export const RESORT = {
+  flightMs: 650,
+  staggerMs: 55,
+  swapMs: 240,
+  fadeOutMs: 150,
+  fadeInMs: 250,
+  easing: 'cubic-bezier(0.3, 1.25, 0.45, 1)',
+} as const
+
+/** End of the entrance: 0.2s lead + 7 × 0.08s stagger + 0.6s. */
+export const ENTRANCE_MS = 1400
+
 // ─── Modal animations ───
 
 export const modalBackdrop: Variants = {
