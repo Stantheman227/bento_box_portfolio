@@ -32,7 +32,7 @@ function ToolStep({ part }: { part: Part }) {
     <div className="flex items-center gap-1.5 font-mono text-[9px] text-white/60">
       <span
         aria-hidden="true"
-        className={done || failed ? '' : 'animate-pulse'}
+        className={done || failed ? '' : 'animate-pulse dark:text-white'}
       >
         {done ? '✓' : failed ? '✕' : '→'}
       </span>
@@ -160,7 +160,7 @@ export default function ChatCell() {
         {status === 'submitted' && (
           <p className="text-xs text-white/70">
             <span className={roleTag}>Agent</span>
-            <span className="animate-pulse">denkt nach …</span>
+            <span className="animate-pulse dark:text-white">denkt nach …</span>
           </p>
         )}
 

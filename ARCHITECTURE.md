@@ -606,7 +606,7 @@ npm run lint      # Run ESLint
 
 ### WCAG Compliance
 
-1. **Color Contrast**: At night, text in the coloured cells, the nav and the project modal reaches 4.5:1 (disabled controls, the decorative "/" in the toggle and the pulsing loading line in the chat excepted). Some secondary lines in the light theme do not reach WCAG AA
+1. **Color Contrast**: At night, text in the coloured cells, the nav and the project modal reaches 4.5:1 (disabled controls and the decorative "/" in the toggle excepted). Some secondary lines in the light theme do not reach WCAG AA
 2. **Keyboard Navigation**: All interactive elements (`<button>`, `<a>`) are keyboard-accessible
 3. **ARIA Labels**: Chat input has `aria-label="Nachricht senden"`
 4. **Motion Preferences**: `useReducedMotion` hook disables animations for `prefers-reduced-motion: reduce`
