@@ -3,6 +3,27 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    color-scheme: light;
+    --page: #ffffff;
+  }
+
+  .dark {
+    color-scheme: dark;
+    --page: #09090b;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .theme-switching,
+    .theme-switching * {
+      transition:
+        background-color 200ms ease,
+        color 200ms ease,
+        border-color 200ms ease,
+        box-shadow 200ms ease !important;
+    }
+  }
+
   * {
     margin: 0;
     padding: 0;
@@ -13,7 +34,7 @@
     font-family: 'Inter', system-ui, sans-serif;
     min-height: 100vh;
     overflow-y: auto;
-    background: #ffffff;
+    background: var(--page);
   }
 
   @media (min-width: 1024px) {

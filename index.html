@@ -7,6 +7,27 @@
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+      html {
+        background: #ffffff;
+      }
+      html.dark {
+        background: #09090b;
+      }
+    </style>
+    <script>
+      ;(function () {
+        var choice = null
+        try {
+          choice = localStorage.getItem('theme-choice')
+        } catch (e) {}
+        var dark =
+          choice === 'dark' ||
+          (choice !== 'light' &&
+            matchMedia('(prefers-color-scheme: dark)').matches)
+        if (dark) document.documentElement.classList.add('dark')
+      })()
+    </script>
     <meta name="description" content="Developer & Agent Orchestrator aus Hamburg. React, Next.js, TypeScript, Node.js, Python, KI-Anwendungen." />
     <meta name="theme-color" content="#0A0A0A" />
     <meta name="author" content="Piotr Gosiewski" />
