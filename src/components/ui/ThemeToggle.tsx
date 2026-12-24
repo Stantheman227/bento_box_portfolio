@@ -6,7 +6,7 @@ export default function ThemeToggle() {
   return (
     <button
       onClick={toggle}
-      className="font-mono text-xs uppercase tracking-[0.2em] text-neutral-mid transition-colors duration-300 hover:text-neutral-black dark:text-zinc-400 dark:hover:text-white"
+      className="font-mono text-xs uppercase tracking-[0.2em] text-neutral-mid transition-colors duration-300 hover:text-neutral-black motion-reduce:transition-none dark:text-zinc-400 dark:hover:text-white"
       aria-label={
         theme === 'light' ? 'Dunkelmodus aktivieren' : 'Hellmodus aktivieren'
       }
