@@ -56,6 +56,8 @@ export const experience = [
   },
 ] as const
 
+export type ProjectTone = 'violet' | 'amber' | 'rose' | 'blue' | 'green'
+
 export type Project = {
   id: string
   // `verified: false` = placeholder entry. The chat agent only ever sees
@@ -65,7 +67,10 @@ export type Project = {
   tag: string
   tech: string
   color: string
+  tone: ProjectTone
   image?: string
+  imageDark?: string
+  outcome?: string
   description: string
   features: string[]
   liveUrl?: string
@@ -80,6 +85,7 @@ export const projects: Project[] = [
     tag: 'SaaS',
     tech: 'React · Node.js · OpenAI',
     color: '#1a1a2e',
+    tone: 'violet',
     image: '/paranote-preview.png',
     description:
       'KI-gestützte Notizverwaltung, die automatisch Zusammenfassungen erstellt und Inhalte verknüpft. Als Co-Founder von der Idee bis zum Produkt entwickelt.',
@@ -93,44 +99,14 @@ export const projects: Project[] = [
     repoUrl: 'https://github.com/piotrgosiewski/paranote',
   },
   {
-    id: 'omr-dashboard',
-    verified: false,
-    title: 'OMR Dashboard',
-    tag: 'Internal',
-    tech: 'Next.js · TypeScript · Tailwind',
-    color: '#16213e',
-    description:
-      'Internes Analytics-Dashboard für OMR Education mit Echtzeit-KPIs, Nutzeranalysen und automatisierten Reports.',
-    features: [
-      'Echtzeit-KPI-Tracking',
-      'Automatisierte Reports',
-      'Rollenbasierter Zugang',
-      'Dark Mode',
-    ],
-  },
-  {
-    id: 'ki-chatbot',
-    verified: false,
-    title: 'KI-Chatbot',
-    tag: 'AI',
-    tech: 'LangChain · Gemini · Vercel AI',
-    color: '#0f3460',
-    description:
-      'Konversations-KI für Kundenservice mit RAG-Pipeline, kontextbezogenen Antworten und nahtloser Übergabe an menschliche Agenten.',
-    features: [
-      'RAG mit Vektordatenbank',
-      'Multi-Turn-Konversation',
-      'Streaming-Antworten',
-      'Eskalation an Support',
-    ],
-  },
-  {
     id: 'portfolio-site',
     verified: true,
     title: 'Portfolio Site',
     tag: 'Personal',
     tech: 'React · Framer Motion · Vite',
     color: '#533483',
+    tone: 'amber',
+    image: '/projects/portfolio-site.jpg',
     description:
       'Diese Seite — ein Bento-Grid-Portfolio mit KI-Chat, Kontaktformular und animierten Übergängen. Gebaut für Performance und Design.',
     features: [
@@ -145,18 +121,20 @@ export const projects: Project[] = [
     id: 'bpm-trainer',
     verified: true,
     title: 'BPM Trainer',
-    tag: 'AI',
+    tag: 'App-Design',
     tech: 'React · Node.js · OpenAI',
     color: '#e94560',
+    tone: 'rose',
+    image: '/projects/bpm-trainer.jpg',
+    imageDark: '/projects/bpm-trainer-dark.jpg',
     description:
-      'KI-Coach, der auf Basis von Gesundheits- und Trainingsdaten personalisierte Trainingsempfehlungen gibt. Verbindet Wearable-Daten mit intelligenter Analyse.',
+      'Entwurf für einen KI-Lauf-Coach: Er liest Läufe und Schlaf aus Apple Health und beantwortet Trainingsfragen mit den eigenen Daten.',
     features: [
-      'KI-gestützte Trainingsanalyse',
-      'Health- & Workout-Datenintegration',
-      'Personalisierte Empfehlungen',
-      'Echtzeit-Coaching',
+      'Coach-Chat mit eigenen Laufdaten',
+      'Läufe mit Puls-Zonen',
+      'Wochenplan vom Coach',
+      'Heller und dunkler Modus',
     ],
-    liveUrl: 'https://bpmtrainer.com',
   },
   {
     id: 'euromontec',
@@ -165,6 +143,8 @@ export const projects: Project[] = [
     tag: 'Freelance',
     tech: 'Next.js · Tailwind · Vercel',
     color: '#16213e',
+    tone: 'blue',
+    image: '/projects/euromontec.jpg',
     description:
       'Unternehmenswebsite für Euromontec — einen Personaldienstleister spezialisiert auf Arbeitnehmerüberlassung und Personalvermittlung.',
     features: [
@@ -176,21 +156,23 @@ export const projects: Project[] = [
     liveUrl: 'https://euromontec.de',
   },
   {
-    id: 'rope-robin',
+    id: 'astgerecht',
     verified: true,
-    title: 'Rope Robin',
+    title: 'Astgerecht',
     tag: 'Freelance',
     tech: 'Next.js · Tailwind · Vercel',
     color: '#0f3460',
+    tone: 'green',
+    image: '/projects/astgerecht.jpg',
     description:
-      'Website für Rope Robin — Hamburger Spezialisten für Industrieklettern und Baumpflege. Seilzugangstechnik als moderne Alternative zu Gerüsten.',
+      'Website für Astgerecht — Baumpflege in Hamburg. Fällung, Kronenschnitt und Baumkontrolle per Seilklettertechnik, mit Anfrage per Foto.',
     features: [
-      'Dienstleistungs-Showcase',
-      'IRATA-Zertifizierung dargestellt',
-      'Responsives Design',
-      'Kontakt & Anfrage',
+      'Anfrage mit Foto oder per WhatsApp',
+      'Eigene Wege für Privat und Gewerbe',
+      'Leistungsseiten von Fällung bis Baumkontrolle',
+      'Qualifikationen verständlich erklärt',
     ],
-    liveUrl: 'https://roperobin.de',
+    liveUrl: 'https://astgerecht.de',
   },
 ]
 
