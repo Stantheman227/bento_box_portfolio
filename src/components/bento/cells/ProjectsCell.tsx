@@ -57,20 +57,20 @@ export default function ProjectsCell({ onProjectClick }: ProjectsCellProps) {
             {/* Title + tech */}
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1">
-                <p className="truncate font-display text-base leading-[1] text-white transition-colors duration-200 group-hover/proj:text-white/80 lg:text-sm xl:text-base">
+                <p className="truncate font-display text-base leading-[1] text-tile-accent transition-opacity duration-200 group-hover/proj:opacity-80 lg:text-sm xl:text-base">
                   {project.title}
                 </p>
-                <span className="text-[10px] text-white/40 transition-all duration-200 group-hover/proj:translate-x-0.5 group-hover/proj:text-white group-active/proj:translate-x-0.5 group-active/proj:text-white">
+                <span className="text-[10px] text-white/40 dark:text-white/50 transition-all duration-200 group-hover/proj:translate-x-0.5 group-hover/proj:text-white group-active/proj:translate-x-0.5 group-active/proj:text-white">
                   &#8599;
                 </span>
               </div>
-              <p className="truncate font-mono text-[9px] uppercase tracking-wide text-white/40 lg:text-[7px] xl:text-[8px]">
+              <p className="truncate font-mono text-[9px] uppercase tracking-wide text-white/40 dark:text-white/50 lg:text-[7px] xl:text-[8px]">
                 {project.tech}
               </p>
             </div>
 
             {/* Tag */}
-            <span className="shrink-0 font-mono text-[8px] uppercase tracking-wide text-white/30 lg:text-[7px] xl:text-[8px]">
+            <span className="shrink-0 font-mono text-[8px] uppercase tracking-wide text-white/30 dark:text-white/50 lg:text-[7px] xl:text-[8px]">
               {project.tag}
             </span>
           </button>

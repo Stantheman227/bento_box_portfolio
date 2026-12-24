@@ -37,7 +37,7 @@ function ToolStep({ part }: { part: Part }) {
         {done ? '✓' : failed ? '✕' : '→'}
       </span>
       <span className="text-white/80">{name}()</span>
-      <span className="truncate text-white/45">
+      <span className="truncate text-white/45 dark:text-white/50">
         · {CHAT_TOOL_LABELS[name] ?? 'Werkzeug'}
       </span>
     </div>
@@ -119,7 +119,7 @@ export default function ChatCell() {
 
   return (
     <div className="flex h-full min-h-[250px] flex-col lg:min-h-0">
-      <span className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-white md:mb-2 lg:mb-1">
+      <span className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-tile-accent md:mb-2 lg:mb-1">
         Agent · Live-Demo
       </span>
 
@@ -193,7 +193,7 @@ export default function ChatCell() {
           placeholder="Frag mich etwas..."
           aria-label="Nachricht an den Agenten"
           maxLength={CHAT_MAX_MESSAGE_CHARS}
-          className="min-h-[44px] flex-1 border-b border-white/20 bg-transparent px-0 py-2 font-mono text-xs text-white placeholder:text-white/40 focus:border-white/50 focus:outline-none md:min-h-0 md:py-1.5 md:text-[11px]"
+          className="min-h-[44px] flex-1 border-b border-white/20 bg-transparent px-0 py-2 font-mono text-xs text-white placeholder:text-white/40 dark:placeholder:text-white/50 focus:border-white/50 focus:outline-none md:min-h-0 md:py-1.5 md:text-[11px]"
           disabled={isLoading}
         />
         <button

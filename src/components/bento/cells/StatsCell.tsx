@@ -18,11 +18,11 @@ export default function StatsCell() {
               rel="noopener noreferrer"
               className="group/exp flex min-w-0 items-start gap-1.5"
             >
-              <span className="mt-[3px] text-white/40 transition-all duration-200 group-hover/exp:translate-x-0.5 group-hover/exp:text-white">
+              <span className="mt-[3px] text-white/40 dark:text-white/50 transition-all duration-200 group-hover/exp:translate-x-0.5 group-hover/exp:text-white">
                 &#8599;
               </span>
               <div className="min-w-0">
-                <p className="truncate font-display text-lg leading-[1] text-white transition-colors duration-200 group-hover/exp:text-white/80 lg:text-base xl:text-xl">
+                <p className="truncate font-display text-lg leading-[1] text-tile-accent transition-opacity duration-200 group-hover/exp:opacity-80 lg:text-base xl:text-xl">
                   {exp.company}
                 </p>
                 <p className="truncate font-mono text-[10px] uppercase tracking-wide text-white/60 lg:text-[9px] xl:text-[10px]">

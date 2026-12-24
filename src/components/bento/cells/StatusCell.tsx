@@ -1,7 +1,7 @@
 import { useState, type FormEvent, type ChangeEvent } from 'react'
 
 const inputBase =
-  'w-full rounded-lg border border-neutral-dark/10 bg-white/60 font-mono text-neutral-black placeholder:text-neutral-mid/60 transition-colors duration-200 focus:border-neutral-dark/30 focus:outline-none focus:ring-1 focus:ring-neutral-dark/10'
+  'w-full rounded-lg border border-neutral-dark/10 bg-white/60 font-mono text-neutral-black placeholder:text-neutral-mid/60 transition-colors duration-200 focus:border-neutral-dark/30 focus:outline-none focus:ring-1 focus:ring-neutral-dark/10 dark:border-white/10 dark:bg-white/[0.09] dark:text-white dark:placeholder:text-white/50 dark:focus:border-white/30 dark:focus:ring-white/10'
 
 // Mobile: 16px (text-base) prevents iOS auto-zoom; desktop: compact 11px
 const inputResponsive =
@@ -51,7 +51,7 @@ export default function StatusCell() {
 
   return (
     <>
-      <span className="font-mono text-[10px] uppercase tracking-widest text-neutral-mid">
+      <span className="font-mono text-[10px] uppercase tracking-widest text-neutral-mid dark:text-white/[0.62]">
         Kontakt
       </span>
 
@@ -94,7 +94,7 @@ export default function StatusCell() {
         <button
           type="submit"
           disabled={!canSubmit && formState === 'idle'}
-          className="mt-1 w-full rounded-lg bg-neutral-black px-3 py-2.5 font-mono text-base uppercase tracking-wider text-white transition-all duration-200 hover:bg-neutral-dark active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 md:py-2 md:text-xs lg:mt-0.5 lg:py-1.5 lg:text-[11px]"
+          className="mt-1 w-full rounded-lg bg-neutral-black px-3 py-2.5 font-mono text-base uppercase tracking-wider text-white transition-all duration-200 hover:bg-neutral-dark active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-white dark:text-neutral-black dark:hover:bg-white/90 md:py-2 md:text-xs lg:mt-0.5 lg:py-1.5 lg:text-[11px]"
         >
           {formState === 'sending' && 'Sende...'}
           {formState === 'sent' && 'Gesendet!'}
