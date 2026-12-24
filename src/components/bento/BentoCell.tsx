@@ -152,14 +152,11 @@ function expandedRect(grid: HTMLElement): Rect {
 }
 
 /**
- * Content-less copy of the cell's background and line that does the actual growing / shrinking.
+ * Content-less copy of the cell's background that does the actual growing / shrinking.
  * Fixed + portalled to <body> so it can sit above the sibling cells but below the cell itself.
  */
 function createGhost(cell: HTMLElement, rect: Rect, clip: string) {
-  const cs = getComputedStyle(cell)
-  const bg = cs.backgroundColor
-  // The ghost has the expanded size, so the line sits where the expanded cell shows it.
-  const line = cs.getPropertyValue('--tile-line').trim()
+  const bg = getComputedStyle(cell).backgroundColor
   const ghost = document.createElement('div')
   ghost.setAttribute('aria-hidden', 'true')
   Object.assign(ghost.style, {
@@ -171,7 +168,6 @@ function createGhost(cell: HTMLElement, rect: Rect, clip: string) {
     borderRadius: `${CELL_RADIUS}px`,
     background: bg && bg !== 'rgba(0, 0, 0, 0)' ? bg : '#09090B', // photo cell has no bg colour
     clipPath: clip,
-    boxShadow: line ? `inset 0 0 0 1px ${line}` : '',
     zIndex: '30',
     pointerEvents: 'none',
   })
@@ -201,6 +197,8 @@ export default function BentoCell({
   const isBehind = activeArea !== null && !isActive
   /** Lifts the cell above the growing/shrinking ghost bubble. */
   const [raised, setRaised] = useState(false)
+  /** True from the start of an animated collapse until the bubble has landed. */
+  const [closing, setClosing] = useState(false)
 
   const ref = useRef<HTMLDivElement>(null)
   const ghost = useRef<HTMLDivElement | null>(null)
@@ -226,7 +224,8 @@ export default function BentoCell({
     return anims
   }
 
-  // 1. bubble grows (old content stays put)  2. old content out  3. expanded layout in
+  // 1. line out, bubble grows (old content stays put)  2. old content out
+  // 3. expanded layout and line in
   const expand = async () => {
     const el = ref.current
     const grid = el?.parentElement
@@ -254,7 +253,8 @@ export default function BentoCell({
     setActiveArea(area) // layout effect swaps the cell into the full grid
   }
 
-  // 1. expanded content out  2. cell back in its slot, bubble shrinks  3. content in
+  // 1. expanded content and line out  2. cell back in its slot, bubble shrinks
+  // 3. content and line in
   const collapse = async () => {
     const el = ref.current
     if (!el || busy.current) return
@@ -264,7 +264,11 @@ export default function BentoCell({
       return
     }
 
-    if (!(await allDone(fadeContent(1, 0, contentOutTiming)))) return
+    setClosing(true)
+    if (!(await allDone(fadeContent(1, 0, contentOutTiming)))) {
+      setClosing(false)
+      return
+    }
     const outer = toRect(el.getBoundingClientRect())
     ghost.current = createGhost(el, outer, fullClip)
     ghostRect.current = outer
@@ -294,6 +298,7 @@ export default function BentoCell({
       const finish = () => {
         removeGhost()
         setRaised(false)
+        setClosing(false)
         setLockArea(null)
         busy.current = false
       }
@@ -342,6 +347,9 @@ export default function BentoCell({
     if (ref.current) ref.current.inert = isBehind
   }, [isBehind])
 
+  /** Growing, shrinking or about to shrink: the cell shows no line then. */
+  const inTransit = (raised && !isActive) || closing
+
   return (
     <MotionComponent
       ref={ref}
@@ -360,12 +368,14 @@ export default function BentoCell({
         // Ground and line come from the cell's colour roles. The line is an inset
         // shadow, not a border: no size change, follows the radius, doesn't scroll.
         'bg-tile shadow-[inset_0_0_0_1px_var(--tile-line)]',
+        'transition-shadow duration-300 motion-reduce:transition-none',
         interactive && 'cursor-pointer',
         className,
         (raised || isActive) && 'z-40',
-        // While the ghost grows / shrinks behind the cell, the small cell's line
-        // would show as a rectangle inside the moving surface.
-        raised && !isActive && 'shadow-none',
+        // The line belongs to the content, not to the moving surface (the ghost has
+        // none), so it fades out and in with the content: 150ms out, 300ms in.
+        // Hidden is a transparent inset layer — a shadow can't fade to shadow-none.
+        inTransit && 'shadow-[inset_0_0_0_1px_transparent] duration-150',
         // Expanded below lg: fill the viewport instead of the (scrolling) grid.
         isActive && 'max-lg:!h-[calc(100dvh-3rem)] max-lg:overflow-y-auto',
         // Behind an expanded cell: invisible on desktop (avoids anti-aliased edges bleeding
