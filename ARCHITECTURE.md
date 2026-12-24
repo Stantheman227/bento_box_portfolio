@@ -107,8 +107,8 @@ The application follows a **layered architecture** for separation of concerns:
 
 2. **Context Layer** (`src/contexts/`)
    - `ThemeContext`: Manages dark/light theme state
-   - Persists theme to localStorage
-   - Respects system preferences
+   - Follows the system preference until the toggle is used
+   - Persists only an explicit choice (localStorage key `theme-choice`)
 
 3. **Hooks Layer** (`src/hooks/`)
    - `useTheme`: Consumes ThemeContext
@@ -185,24 +185,35 @@ App (ThemeProvider + LazyMotion)
 ### 1. Theme Management Flow
 
 ```
-User clicks ThemeToggle
+Page load: inline script in index.html (before the first paint)
+        │
+        ├─ Read localStorage 'theme-choice'
+        ├─ No stored choice → use prefers-color-scheme
+        └─ Set .dark class on <html> if the result is dark
         │
         ▼
-ThemeContext.toggle()
+ThemeContext applies the same rule
         │
-        ├─ Update state (light ↔ dark)
+        └─ No stored choice → keeps following the system, also while the page is open
+        │
+        ▼
+User clicks ThemeToggle → ThemeContext.toggle()
+        │
+        ├─ Add .theme-switching to <html> for 250 ms (colour fade, none under reduced motion)
         ├─ Toggle .dark class on <html>
-        └─ Persist to localStorage
+        └─ Write the choice to 'theme-choice' (only a click writes it)
         │
         ▼
-All components re-render with new theme
+CSS recolours the page (colour variables and dark: classes)
 ```
 
 **Key Files:**
 
+- `index.html` — Inline script that sets the theme before the first paint
 - `src/contexts/ThemeContext.tsx` — Context provider
 - `src/hooks/useTheme.ts` — Hook for consuming theme
 - `src/components/ui/ThemeToggle.tsx` — Toggle button
+- `src/index.css` — Page and cell colours for both themes
 
 ### 2. Chat Message Flow
 
@@ -258,26 +269,50 @@ Each BentoCell animates in sequence
 
 ### Tailwind Configuration
 
+`darkMode: 'selector'` binds Tailwind's `dark:` classes to the `.dark` class on `<html>`.
+
 **Custom Colors** (`tailwind.config.ts`):
 
 ```typescript
 colors: {
-  bento: {
-    blue: '#3B5BFF',    // Chat cell
-    orange: '#FB5607',  // Stats cell
-    pink: '#FF006E',    // Social cell
-    purple: '#8338EC',  // Skills cell
-    sky: '#3A86FF',     // Projects cell
+  page: 'var(--page)',  // Page background
+  tile: {               // Cell colour roles, see below
+    DEFAULT: 'var(--tile-bg)',
+    line: 'var(--tile-line)',
+    accent: 'var(--tile-accent)',
+    icon: 'var(--tile-icon)',
+  },
+  bento: {              // Brand palette
+    blue: '#3B5BFF',
+    orange: '#FB5607',
+    pink: '#FF006E',
+    purple: '#8338EC',
+    sky: '#3A86FF',
   },
   neutral: {
     white: '#FFFFFF',
-    light: '#F4F4F6',   // Status cell
+    light: '#F4F4F6',
     mid: '#71717A',
     dark: '#27272A',
-    black: '#09090B',   // About cell
+    black: '#09090B',
   },
 }
 ```
+
+**Cell Colour Roles** (`src/index.css`):
+
+Each coloured cell has a class (`tile-stats`, `tile-projects`, `tile-chat`, `tile-social`, `tile-about`, `tile-contact`) that sets four variables. Light values sit on the class, night values under `.dark`.
+
+| Variable        | Used for                                                   |
+| --------------- | ---------------------------------------------------------- |
+| `--tile-bg`     | Cell ground: strong colour in light, deep tint at night    |
+| `--tile-line`   | 1px line in the cell colour at night, transparent in light |
+| `--tile-accent` | Display headings and the chat label: white in light        |
+| `--tile-icon`   | Decorative background icon                                 |
+
+- The line is an inset `box-shadow`, so it changes no size. During expand/collapse it fades out and in with the cell's content; the moving "ghost" surface has no line.
+- The night `--tile-icon` alphas are kept low so that text crossing an icon stroke stays readable. Re-measure contrast before raising one.
+- The weather cell and the portrait look the same in both themes.
 
 **Typography:**
 
@@ -520,11 +555,10 @@ const ChatCell = lazy(() => import('./components/bento/cells/ChatCell'))
 1. **Analytics**: Add Vercel Analytics or Plausible for traffic insights
 2. **Blog**: Add `/blog` route with MDX support
 3. **Internationalization**: Support English locale alongside German
-4. **Dark Mode Enhancements**: Per-cell theme overrides, accent color customization
-5. **Animations**: More sophisticated cell interactions (drag-to-reorder). Cell expand is implemented – follow-up ideas in `docs/HANDOFF.md`
-6. **Chat History**: Persist chat messages to localStorage
-7. **Project Detail Pages**: Expand projects with case studies
-8. **Performance**: Implement image optimization (WebP, lazy loading)
+4. **Animations**: More sophisticated cell interactions (drag-to-reorder). Cell expand is implemented – follow-up ideas in `docs/HANDOFF.md`
+5. **Chat History**: Persist chat messages to localStorage
+6. **Project Detail Pages**: Expand projects with case studies
+7. **Performance**: Implement image optimization (WebP, lazy loading)
 
 ### Scalability
 
@@ -572,7 +606,7 @@ npm run lint      # Run ESLint
 
 ### WCAG Compliance
 
-1. **Color Contrast**: All text meets WCAG AA standards (verified for bento colors)
+1. **Color Contrast**: At night, text in the coloured cells, the nav and the project modal reaches 4.5:1 (disabled controls, the decorative "/" in the toggle and the pulsing loading line in the chat excepted). Some secondary lines in the light theme do not reach WCAG AA
 2. **Keyboard Navigation**: All interactive elements (`<button>`, `<a>`) are keyboard-accessible
 3. **ARIA Labels**: Chat input has `aria-label="Nachricht senden"`
 4. **Motion Preferences**: `useReducedMotion` hook disables animations for `prefers-reduced-motion: reduce`

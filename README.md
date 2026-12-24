@@ -26,7 +26,7 @@ Modern bento-grid portfolio with AI chat, built with React, TypeScript, and Fram
 
 - Responsive Bento Grid layout (mobile → tablet → desktop)
 - AI-powered chat assistant (Google Gemini)
-- Dark/Light theme with system preference detection
+- Dark/Light theme: follows the system setting until the DARK / LIGHT toggle is used, then remembers that choice
 - Smooth animations with reduced-motion support
 - SEO optimized with OG tags, JSON-LD, sitemap
 
