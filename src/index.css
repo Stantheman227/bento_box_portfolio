@@ -13,7 +13,7 @@
     font-family: 'Inter', system-ui, sans-serif;
     min-height: 100vh;
     overflow-y: auto;
-    background: #FFFFFF;
+    background: #ffffff;
   }
 
   @media (min-width: 1024px) {
@@ -33,14 +33,14 @@
     grid-template-columns: 1fr;
     grid-auto-rows: auto;
     grid-template-areas:
-      "name"
-      "stats"
-      "skills"
-      "about"
-      "projects"
-      "chat"
-      "social"
-      "status";
+      'name'
+      'stats'
+      'weather'
+      'about'
+      'projects'
+      'chat'
+      'social'
+      'status';
   }
 
   /* Tablet: 2-column scrollable layout */
@@ -50,12 +50,12 @@
       grid-template-columns: 1fr 1fr;
       grid-auto-rows: auto;
       grid-template-areas:
-        "name     name"
-        "stats    skills"
-        "about    about"
-        "projects projects"
-        "chat     social"
-        "status   status";
+        'name     name'
+        'stats    weather'
+        'about    about'
+        'projects projects'
+        'chat     social'
+        'status   status';
     }
   }
 
@@ -67,9 +67,9 @@
       grid-template-rows: 1fr 1fr 1fr;
       grid-auto-rows: unset;
       grid-template-areas:
-        "name     stats    skills   projects"
-        "name     about    about    projects"
-        "chat     social   status   projects";
+        'name     stats    weather  projects'
+        'name     about    about    projects'
+        'chat     social   status   projects';
     }
   }
 

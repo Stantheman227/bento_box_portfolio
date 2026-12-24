@@ -3,7 +3,6 @@ import { AnimatePresence, LazyMotion, domAnimation } from 'framer-motion'
 import {
   AtSign,
   BriefcaseBusiness,
-  CodeXml,
   Layers,
   MessageCircle,
   Send,
@@ -17,7 +16,7 @@ import BentoGrid from './components/bento/BentoGrid'
 import BentoCell from './components/bento/BentoCell'
 import NameCell from './components/bento/cells/NameCell'
 import StatsCell from './components/bento/cells/StatsCell'
-import SkillsCell from './components/bento/cells/SkillsCell'
+import WeatherCell, { WEATHER_AREA } from './components/bento/cells/WeatherCell'
 import AboutCell from './components/bento/cells/AboutCell'
 import ProjectsCell from './components/bento/cells/ProjectsCell'
 import SocialCell from './components/bento/cells/SocialCell'
@@ -67,17 +66,14 @@ export default function App() {
               <StatsCell />
             </BentoCell>
 
-            {/* Skills */}
+            {/* Weather — a window onto Hamburg */}
             <BentoCell
               as="section"
-              area="skills"
-              ariaLabel="Fähigkeiten"
-              icon={CodeXml}
-              iconDepth="near"
-              iconClassName="right-[8%] top-[12%] rotate-12"
-              className="flex flex-col justify-end bg-bento-purple"
+              area={WEATHER_AREA}
+              ariaLabel="Wetter in Hamburg"
+              className="flex flex-col bg-[#161B22]"
             >
-              <SkillsCell />
+              <WeatherCell />
             </BentoCell>
 
             {/* Chat */}

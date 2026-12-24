@@ -17,6 +17,9 @@
     },
     "api/contact.ts": {
       "maxDuration": 10
+    },
+    "api/weather.ts": {
+      "maxDuration": 10
     }
   },
   "headers": [

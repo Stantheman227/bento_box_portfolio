@@ -2,8 +2,8 @@ import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
 /**
- * Dev only: serves /api/chat from api/chat.ts so the agent works with `npm run dev`
- * (on Vercel the file runs as an Edge function instead). Reads .env via Vite's loadEnv.
+ * Dev only: serves the Edge functions in api/ (chat agent, weather) so they work with
+ * `npm run dev` (on Vercel the files run as Edge functions instead). Reads .env via Vite's loadEnv.
  */
 function devApi(): Plugin {
   return {
@@ -38,61 +38,69 @@ function devApi(): Plugin {
         )
       }
 
-      server.middlewares.use('/api/chat', async (req, res) => {
-        if (!isAllowedHost(req.headers.host)) {
-          res.statusCode = 403
-          res.end('Forbidden host')
-          return
-        }
+      const serve = (route: string) =>
+        server.middlewares.use(`/api/${route}`, async (req, res) => {
+          if (!isAllowedHost(req.headers.host)) {
+            res.statusCode = 403
+            res.end('Forbidden host')
+            return
+          }
 
-        try {
-          const chunks: Buffer[] = []
-          let size = 0
-          for await (const chunk of req) {
-            size += (chunk as Buffer).length
-            if (size > 64_000) {
-              res.statusCode = 413
-              res.end('Payload too large')
-              return
+          try {
+            const chunks: Buffer[] = []
+            let size = 0
+            for await (const chunk of req) {
+              size += (chunk as Buffer).length
+              if (size > 64_000) {
+                res.statusCode = 413
+                res.end('Payload too large')
+                return
+              }
+              chunks.push(chunk as Buffer)
             }
-            chunks.push(chunk as Buffer)
-          }
 
-          const headers = new Headers()
-          for (const [k, v] of Object.entries(req.headers)) {
-            if (typeof v === 'string') headers.set(k, v)
-          }
-
-          const request = new Request(`http://${req.headers.host}/api/chat`, {
-            method: req.method,
-            headers,
-            body:
-              req.method === 'GET' || req.method === 'HEAD'
-                ? undefined
-                : Buffer.concat(chunks),
-          })
-
-          const { default: handler } =
-            await server.ssrLoadModule('/api/chat.ts')
-          const response: Response = await handler(request)
-
-          res.statusCode = response.status
-          response.headers.forEach((value, key) => res.setHeader(key, value))
-          if (response.body) {
-            const reader = response.body.getReader()
-            for (;;) {
-              const { done, value } = await reader.read()
-              if (done) break
-              res.write(value)
+            const headers = new Headers()
+            for (const [k, v] of Object.entries(req.headers)) {
+              if (typeof v === 'string') headers.set(k, v)
             }
+
+            const request = new Request(
+              `http://${req.headers.host}/api/${route}`,
+              {
+                method: req.method,
+                headers,
+                body:
+                  req.method === 'GET' || req.method === 'HEAD'
+                    ? undefined
+                    : Buffer.concat(chunks),
+              },
+            )
+
+            const { default: handler } = await server.ssrLoadModule(
+              `/api/${route}.ts`,
+            )
+            const response: Response = await handler(request)
+
+            res.statusCode = response.status
+            response.headers.forEach((value, key) => res.setHeader(key, value))
+            if (response.body) {
+              const reader = response.body.getReader()
+              for (;;) {
+                const { done, value } = await reader.read()
+                if (done) break
+                res.write(value)
+              }
+            }
+            res.end()
+          } catch (err) {
+            server.config.logger.error(`[dev-api] ${String(err)}`)
+            res.statusCode = 500
+            res.end('Dev API error')
           }
-          res.end()
-        } catch (err) {
-          server.config.logger.error(`[dev-api] ${String(err)}`)
-          res.statusCode = 500
-          res.end('Dev API error')
-        }
-      })
+        })
+
+      serve('chat')
+      serve('weather')
     },
   }
 }
