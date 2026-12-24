@@ -21,7 +21,7 @@ export default function SocialCell() {
             }
             className="group/social flex min-h-[44px] items-center justify-between py-2 sm:min-h-0 sm:py-0"
           >
-            <span className="font-display text-lg leading-[1] text-tile-accent transition-opacity duration-200 group-hover/social:opacity-80 group-active/social:opacity-80 lg:text-base xl:text-xl">
+            <span className="font-display text-lg leading-[1] text-tile-accent transition-opacity duration-200 group-hover/social:opacity-80 group-active/social:opacity-80 dark:group-hover/social:opacity-[0.85] dark:group-active/social:opacity-[0.85] lg:text-base xl:text-xl">
               {social.label}
             </span>
             <span

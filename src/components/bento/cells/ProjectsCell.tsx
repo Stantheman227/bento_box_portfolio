@@ -57,7 +57,7 @@ export default function ProjectsCell({ onProjectClick }: ProjectsCellProps) {
             {/* Title + tech */}
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1">
-                <p className="truncate font-display text-base leading-[1] text-tile-accent transition-opacity duration-200 group-hover/proj:opacity-80 lg:text-sm xl:text-base">
+                <p className="truncate font-display text-base leading-[1] text-tile-accent transition-opacity duration-200 group-hover/proj:opacity-80 dark:group-hover/proj:opacity-[0.85] lg:text-sm xl:text-base">
                   {project.title}
                 </p>
                 <span className="text-[10px] text-white/40 dark:text-white/50 transition-all duration-200 group-hover/proj:translate-x-0.5 group-hover/proj:text-white group-active/proj:translate-x-0.5 group-active/proj:text-white">

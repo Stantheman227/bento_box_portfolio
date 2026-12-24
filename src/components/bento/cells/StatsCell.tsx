@@ -22,7 +22,7 @@ export default function StatsCell() {
                 &#8599;
               </span>
               <div className="min-w-0">
-                <p className="truncate font-display text-lg leading-[1] text-tile-accent transition-opacity duration-200 group-hover/exp:opacity-80 lg:text-base xl:text-xl">
+                <p className="truncate font-display text-lg leading-[1] text-tile-accent transition-opacity duration-200 group-hover/exp:opacity-80 dark:group-hover/exp:opacity-[0.85] lg:text-base xl:text-xl">
                   {exp.company}
                 </p>
                 <p className="truncate font-mono text-[10px] uppercase tracking-wide text-white/60 lg:text-[9px] xl:text-[10px]">
