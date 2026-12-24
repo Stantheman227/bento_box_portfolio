@@ -108,7 +108,7 @@ The application follows a **layered architecture** for separation of concerns:
 2. **Context Layer** (`src/contexts/`)
    - `ThemeContext`: Manages dark/light theme state
    - Follows the system preference until the toggle is used
-   - Persists only an explicit choice (localStorage key `theme-choice`)
+   - Persists only an explicit choice (localStorage key `theme-choice`; the old key `theme` is ignored)
 
 3. **Hooks Layer** (`src/hooks/`)
    - `useTheme`: Consumes ThemeContext
@@ -199,9 +199,13 @@ ThemeContext applies the same rule
         ▼
 User clicks ThemeToggle → ThemeContext.toggle()
         │
-        ├─ Add .theme-switching to <html> for 250 ms (colour fade, none under reduced motion)
-        ├─ Toggle .dark class on <html>
         └─ Write the choice to 'theme-choice' (only a click writes it)
+        │
+        ▼
+Theme changes (by that click, or by the system setting while no choice is stored)
+        │
+        ├─ Add .theme-switching to <html> for 250 ms (colour fade, none under reduced motion)
+        └─ Toggle .dark class on <html>
         │
         ▼
 CSS recolours the page (colour variables and dark: classes)
@@ -303,14 +307,14 @@ colors: {
 
 Each coloured cell has a class (`tile-stats`, `tile-projects`, `tile-chat`, `tile-social`, `tile-about`, `tile-contact`) that sets four variables. Light values sit on the class, night values under `.dark`.
 
-| Variable        | Used for                                                   |
-| --------------- | ---------------------------------------------------------- |
-| `--tile-bg`     | Cell ground: strong colour in light, deep tint at night    |
-| `--tile-line`   | 1px line in the cell colour at night, transparent in light |
-| `--tile-accent` | Display headings and the chat label: white in light        |
-| `--tile-icon`   | Decorative background icon                                 |
+| Variable        | Used for                                                    |
+| --------------- | ----------------------------------------------------------- |
+| `--tile-bg`     | Cell ground: strong colour in light, deep tint at night     |
+| `--tile-line`   | 1px line in the cell colour at night, transparent in light  |
+| `--tile-accent` | Stats/projects/social row titles, chat label (light: white) |
+| `--tile-icon`   | Decorative background icon                                  |
 
-- The line is an inset `box-shadow`, so it changes no size. During expand/collapse it fades out and in with the cell's content; the moving "ghost" surface has no line.
+- The line is an inset `box-shadow`, so it changes no size. It is off whenever the cell is in transit: on expand it fades out when the growth starts and returns with the content after the swap; on collapse it returns after landing. The moving "ghost" surface has no line.
 - The night `--tile-icon` alphas are kept low so that text crossing an icon stroke stays readable. Re-measure contrast before raising one.
 - The weather cell and the portrait look the same in both themes.
 
@@ -606,7 +610,7 @@ npm run lint      # Run ESLint
 
 ### WCAG Compliance
 
-1. **Color Contrast**: At night, text in the coloured cells, the nav and the project modal reaches 4.5:1 (disabled controls and the decorative "/" in the toggle excepted). Some secondary lines in the light theme do not reach WCAG AA
+1. **Color Contrast**: At night, text in the coloured cells, the nav and the project modal reaches 4.5:1 by measured or computed values (disabled controls and the decorative "/" in the toggle excepted). Chat conversation states and contact form sending states were computed, not rendered; text over the weather video and the portrait (unchanged by the dark mode) was not measured. In the light theme, white text on the orange, sky and pink cells is 3.26:1, 3.48:1 and 3.83:1, row titles included, so it misses WCAG AA
 2. **Keyboard Navigation**: All interactive elements (`<button>`, `<a>`) are keyboard-accessible
 3. **ARIA Labels**: Chat input has `aria-label="Nachricht senden"`
 4. **Motion Preferences**: `useReducedMotion` hook disables animations for `prefers-reduced-motion: reduce`

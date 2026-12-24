@@ -258,3 +258,17 @@ Es gibt keine automatischen Tests. Geprüft wird so:
 9. Neuer Speicherschlüssel; alte `localStorage.theme`-Einträge werden ignoriert.
 10. Die Wetterarbeit wird vor dem Darkmode als eigener Commit abgeschlossen, aber erst
     nach Piotrs ausdrücklichem Ja.
+
+## Abweichungen bei der Umsetzung
+
+Wo die Umsetzung anders entschieden hat als dieses Dokument:
+
+- Die Linie liegt nicht auf dem Ghost. Sie gehört zum Inhalt der Kachel, ist ausgeblendet, solange die Kachel unterwegs ist, und blendet danach wieder ein (150 ms aus, 300 ms ein). Grund: Mit der Linie auf dem Ghost sprang sie beim Wechsel zwischen Ghost und Kachel.
+- Deko-Icons im Dunkeln sind schwächer als zuerst gewählt: stats 0,115, projects 0,10, social 0,10 (statt 0,16). Grund: Text, der über einen Icon-Strich läuft, erreicht sonst keine 4,5:1.
+- Platzhalter im Kontaktformular im Dunkeln: Weiß bei 54 % statt 50 %. Grund: 4,18:1 über dem Icon-Strich bei 50 %, 4,60:1 bei 54 %.
+- Überschriften dimmen beim Überfahren im Dunkeln auf 85 % statt 80 %. Grund: Kontrast.
+- Die zwei pulsierenden Statuszeichen im Chat sind im Dunkeln weiß, damit sie am Tiefpunkt der Animation lesbar bleiben.
+- Vom Kontrastziel ausgenommen: deaktivierte Bedienelemente und der dekorative Trennstrich „/" im Schalter.
+- Bei reduzierter Bewegung wechselt das Theme ganz ohne Überblendung; ein Wechsel durch das System blendet genauso über wie ein Klick.
+- Farbblock-Vorschaubilder der Projekte haben im Dunkeln eine feine Kontur.
+- Nicht gemessen bzw. nur berechnet: Chat-Verlauf, Sendezustände des Kontaktformulars, Safari, Firefox, echte Geräte.
