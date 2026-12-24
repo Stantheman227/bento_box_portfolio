@@ -48,7 +48,9 @@ export default function App() {
               as="section"
               area="name"
               ariaLabel="Profil und Name"
-              className="group/photo min-h-[280px] p-0 md:min-h-[200px] lg:min-h-0"
+              tile="tile-name"
+              className="group/photo p-0"
+              shellClassName="min-h-[280px] md:min-h-[200px] lg:min-h-0"
             >
               <NameCell />
             </BentoCell>
@@ -61,7 +63,8 @@ export default function App() {
               icon={BriefcaseBusiness}
               iconDepth="mid"
               iconClassName="-bottom-[8%] -right-[4%] -rotate-12"
-              className="tile-stats flex flex-col justify-between"
+              tile="tile-stats"
+              className="flex flex-col justify-between"
             >
               <StatsCell />
             </BentoCell>
@@ -71,7 +74,8 @@ export default function App() {
               as="section"
               area={WEATHER_AREA}
               ariaLabel="Wetter in Hamburg"
-              className="flex flex-col bg-[#161B22]"
+              tile="tile-weather"
+              className="flex flex-col"
             >
               <WeatherCell />
             </BentoCell>
@@ -84,7 +88,7 @@ export default function App() {
               icon={MessageCircle}
               iconDepth="mid"
               iconClassName="-bottom-[3%] -right-[1%] h-[70%] max-h-52 rotate-[8deg]"
-              className="tile-chat"
+              tile="tile-chat"
             >
               <Suspense fallback={<ChatFallback />}>
                 <ChatCell />
@@ -99,7 +103,8 @@ export default function App() {
               icon={Workflow}
               iconDepth="far"
               iconClassName="-bottom-[22%] right-[3%] -rotate-6"
-              className="tile-about flex flex-col justify-end"
+              tile="tile-about"
+              className="flex flex-col justify-end"
             >
               <AboutCell />
             </BentoCell>
@@ -112,7 +117,8 @@ export default function App() {
               icon={Layers}
               iconDepth="far"
               iconClassName="-bottom-[2%] -right-[10%] rotate-12"
-              className="tile-projects flex flex-col"
+              tile="tile-projects"
+              className="flex flex-col"
             >
               <ProjectsCell onProjectClick={setSelectedProject} />
             </BentoCell>
@@ -125,7 +131,8 @@ export default function App() {
               icon={AtSign}
               iconDepth="far"
               iconClassName="-right-[8%] top-[2%] -rotate-[14deg]"
-              className="tile-social flex flex-col justify-between"
+              tile="tile-social"
+              className="flex flex-col justify-between"
             >
               <SocialCell />
             </BentoCell>
@@ -138,7 +145,8 @@ export default function App() {
               icon={Send}
               iconDepth="near"
               iconClassName="right-[6%] top-[5%] -rotate-[18deg]"
-              className="tile-contact flex flex-col justify-between"
+              tile="tile-contact"
+              className="flex flex-col justify-between"
             >
               <StatusCell />
             </BentoCell>

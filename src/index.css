@@ -148,7 +148,18 @@
     --tile-icon: rgb(255 255 255 / 0.06);
   }
 
-  /* ─── Bento Grid ─── */
+  /* Photo and weather cover their cell; the ground shows only when they fade out.
+     The same in both themes. */
+  .tile-name {
+    --tile-bg: #09090b;
+  }
+
+  .tile-weather {
+    --tile-bg: #161b22;
+  }
+
+  /* ─── Bento Grid ───
+     Below 1024px. From there on it is a stage, see the end of this file. */
   .bento-grid {
     display: grid;
     gap: 12px;
@@ -181,31 +192,59 @@
         'status   status';
     }
   }
+}
 
-  /* Desktop: fixed-viewport 4x3 dashboard */
-  @media (min-width: 1024px) {
-    .bento-grid {
-      gap: 12px;
-      grid-template-columns: 1fr 1fr 1fr 1fr;
-      grid-template-rows: 1fr 1fr 1fr;
-      grid-auto-rows: unset;
-      grid-template-areas:
-        'name     stats    weather  projects'
-        'name     about    about    projects'
-        'chat     social   status   projects';
-    }
+/* ─── Bento stage: fixed-viewport 4x3 dashboard ───
+   Outside every @layer and at the end of the file on purpose: only there do these
+   rules come after Tailwind's classes and win over `relative` and `h-full` on the
+   same element. Prefixed classes (lg:, dark:, hover:) still come later, so none of
+   them may set position, size or transition on these elements.
+
+   Each shell is placed by its slot: --c column, --r row, --w and --h size in fields.
+   The home layer keeps the size of its home slot (--hw, --hh), measured on the stage
+   and not on the shell. */
+@media (min-width: 1024px) {
+  .bento-grid {
+    display: block;
+    position: relative;
+    container-type: size;
+    --gap: 12px;
   }
 
-  /* Larger desktops: more breathing room */
-  @media (min-width: 1280px) {
-    .bento-grid {
-      gap: 16px;
-    }
+  .bento-shell {
+    position: absolute;
+    left: calc(var(--c) * ((100% - 3 * var(--gap)) / 4 + var(--gap)));
+    top: calc(var(--r) * ((100% - 2 * var(--gap)) / 3 + var(--gap)));
+    width: calc(
+      var(--w) * ((100% - 3 * var(--gap)) / 4) + (var(--w) - 1) * var(--gap)
+    );
+    height: calc(
+      var(--h) * ((100% - 2 * var(--gap)) / 3) + (var(--h) - 1) * var(--gap)
+    );
   }
 
-  @media (min-width: 1536px) {
-    .bento-grid {
-      gap: 20px;
-    }
+  .bento-home {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: calc(
+      var(--hw) * ((100cqw - 3 * var(--gap)) / 4) + (var(--hw) - 1) * var(--gap)
+    );
+    height: calc(
+      var(--hh) * ((100cqh - 2 * var(--gap)) / 3) + (var(--hh) - 1) * var(--gap)
+    );
+  }
+}
+
+/* Larger desktops: more breathing room */
+@media (min-width: 1280px) {
+  .bento-grid {
+    --gap: 16px;
+  }
+}
+
+@media (min-width: 1536px) {
+  .bento-grid {
+    --gap: 20px;
   }
 }
