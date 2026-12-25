@@ -24,7 +24,10 @@ This is a personal portfolio website for **Piotr Gosiewski**, a Developer & Agen
 piotrgosiewski/
 ├── api/                          # Vercel Serverless Functions
 │   ├── chat.ts                   # AI chat endpoint (Edge Runtime)
-│   └── weather.ts                # Hamburg weather from Open-Meteo (Edge Runtime)
+│   ├── contact.ts                # Contact form: validates and logs, sends no mail yet (Edge Runtime)
+│   ├── github.ts                 # Public GitHub profile figures (Edge Runtime)
+│   ├── weather.ts                # Hamburg weather from Open-Meteo (Edge Runtime)
+│   └── _env.d.ts                 # Types for the env vars of the functions
 ├── docs/                         # Feature docs + handoff (see docs/HANDOFF.md)
 ├── public/                       # Static assets
 ├── src/
@@ -635,9 +638,10 @@ npm run lint      # Run ESLint
 
 1. **Color Contrast**: At night, text in the coloured cells, the nav and the project modal reaches 4.5:1 by measured or computed values (disabled controls and the decorative "/" in the toggle excepted). Chat conversation states and contact form sending states were computed, not rendered; text over the weather video and the portrait (unchanged by the dark mode) was not measured. In the light theme, white text on the orange, sky and pink cells is 3.26:1, 3.48:1 and 3.83:1, row titles included, so it misses WCAG AA
 2. **Keyboard Navigation**: All interactive elements (`<button>`, `<a>`) are keyboard-accessible
-3. **ARIA Labels**: Chat input has `aria-label="Nachricht senden"`
+3. **ARIA Labels**: Chat input has `aria-label="Nachricht an den Agenten"`, its send button `aria-label="Nachricht senden"`
 4. **Motion Preferences**: `useReducedMotion` hook disables animations for `prefers-reduced-motion: reduce`
 5. **Semantic HTML**: Uses proper heading hierarchy (`<h1>`, `<h2>`), `<nav>`, `<main>` (implied)
+6. **Project views**: Focus, `Esc`, announcement and reading order are described under "Tastatur und Screenreader" in [`docs/features/bubble-umsortieren.md`](docs/features/bubble-umsortieren.md)
 
 ### Responsive Touch Targets
 

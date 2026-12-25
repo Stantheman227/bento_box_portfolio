@@ -150,15 +150,17 @@ bleiben Paranote, Portfolio Site, BPM Trainer, Euromontec und Astgerecht.
 
 Piotrs Angaben vom 2026-12-24 zu den Adressen, am selben Tag im Browser nachgesehen:
 
-| Projekt     | Stand                                                                                         | Folge                                                                                                                                                                                                                                                                     |
-| ----------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Rope Robin  | heißt jetzt **Astgerecht**, `https://astgerecht.de` ist live (Baumpflege in Hamburg)          | Titel und Adresse ändern sich. Beschreibung und Features in `portfolio.ts` nennen noch Industrieklettern und eine IRATA-Zertifizierung; die Seite zeigt Baumpflege mit anderen Abschlüssen. Die Texte brauchen eine neue Fassung, die Piotr bestätigt.                    |
-| Euromontec  | `https://euromontec.de`, unverändert                                                          | keine                                                                                                                                                                                                                                                                     |
-| BPM Trainer | die Domain ist leer; `https://bpmtrainer.com` lädt nicht (Zertifikat passt nicht zur Adresse) | Der Link in `portfolio.ts` führt ins Leere und muss raus; BPM Trainer hat keine Link-Bubble. Die Vorschau kommt aus Piotrs Design-Canvas „BPMTrainer app design" (`https://claude.ai/artifact/FEhvSMnLApF5uN72A1MRDq`), Farbrichtung **A, Tinte und Rosé** (Piotrs Wahl). |
+| Projekt     | Stand                                                                                                                  | Folge                                                                                                                                                                                                                                                                     |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Paranote    | `https://paranote.de` ist live; `https://github.com/piotrgosiewski/paranote` antwortet mit 404 (geprüft am 2026-12-25) | Der Repository-Link ist aus `portfolio.ts` entfernt. Die Link-Bubble zeigt nur paranote.de.                                                                                                                                                                               |
+| Rope Robin  | heißt jetzt **Astgerecht**, `https://astgerecht.de` ist live (Baumpflege in Hamburg)                                   | Titel und Adresse ändern sich. Beschreibung und Features in `portfolio.ts` nennen noch Industrieklettern und eine IRATA-Zertifizierung; die Seite zeigt Baumpflege mit anderen Abschlüssen. Die Texte brauchen eine neue Fassung, die Piotr bestätigt.                    |
+| Euromontec  | `https://euromontec.de`, unverändert                                                                                   | keine                                                                                                                                                                                                                                                                     |
+| BPM Trainer | die Domain ist leer; `https://bpmtrainer.com` lädt nicht (Zertifikat passt nicht zur Adresse)                          | Der Link in `portfolio.ts` führt ins Leere und muss raus; BPM Trainer hat keine Link-Bubble. Die Vorschau kommt aus Piotrs Design-Canvas „BPMTrainer app design" (`https://claude.ai/artifact/FEhvSMnLApF5uN72A1MRDq`), Farbrichtung **A, Tinte und Rosé** (Piotrs Wahl). |
 
 **Vorschau für BPM Trainer.** Die Screens des Canvas sind eigenständiges HTML. Sie
 werden ausgelesen und zu einem Bild gerendert; ein Probelauf am 2026-12-24 hat das
-bestätigt (`spike/bpm-vorschau/`). Dabei gilt:
+bestätigt. Er liegt nicht mehr im Repository; die Vorschau entsteht mit
+`scripts/render-bpm-preview.py`. Dabei gilt:
 
 - Zwei bis drei Handy-Screens nebeneinander, zum Beispiel „Coach, Antwort", „Läufe"
   und „Lauf-Detail".
@@ -321,7 +323,7 @@ mit dem neuen Aufbau entsteht, ist als Risiko zu lesen, nicht als gemessener Feh
   nur im Flug. Sonst springt der Chat beim Zurückkehren an den Anfang des Verlaufs.
 - Die `tile-*`-Klasse der Startseite gehört auch an die Heimat-Schicht. Sonst färbt
   sich der noch ausblendende Startseiten-Text beim Klick schlagartig um. Grund und
-  Linie malt weiterhin die Hülle; lägen sie auf der Heimat-Schicht, schiene beim
+  Linie malt die Fläche; lägen sie auf der Heimat-Schicht, schiene beim
   Ausblenden die Seitenfarbe durch jede Bubble.
 - Die Foto-Kachel hat keinen Grund, die Wetter-Kachel einen fest gesetzten. Beide
   brauchen eine dunkle Grundfarbe, bevor ihr Inhalt ausblendet. Sonst blitzt die
@@ -359,7 +361,7 @@ Mit vierfach gebremstem Prozessor hakte ein Lauf beim ersten Besuch einzelner
 Anordnungen (90 bis 291 ms), die Wiederholung nicht. Die Ursache ist nicht geklärt;
 vermutet wird das erste Entpacken der Bilder. Firefox ist ungemessen. Nicht gemessen
 sind außerdem der echte Chat (Verlauf, Scroll-Position) und die echte Hülle mit ihrer
-Eintritts-Animation. Der Test liegt in `spike/resort/` und wird nicht übernommen.
+Eintritts-Animation. Der Test wurde nicht übernommen und liegt nicht mehr im Repository.
 
 ## Entscheidungen
 

@@ -25,6 +25,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The expand button on every cell at every width, and with it the large views: full-screen chat and the hourly and daily weather forecast
 - The placeholder projects "OMR Dashboard" and "KI-Chatbot"
+- Paranote's repository link, the address answers 404
+
+### Fixed
+
+- Screen readers: the project window's close button has a readable label, and project rows are announced without a doubled title
+- Re-sort: the photo keeps its dark ground until it has landed, a theme switch fades the tiles together with the page, and the preview has a closed outline
 
 ## [1.1.0] - 2026-02-15
 

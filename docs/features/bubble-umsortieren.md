@@ -35,6 +35,7 @@ Zeiten (`RESORT` in `src/lib/animations.ts`):
 | Flugdauer je Bubble                          | 650 ms         |
 | Versatz zwischen den Bubbles                 | 55 ms          |
 | Alter Inhalt aus                             | 150 ms         |
+| Abtretende Bubble aus, danach                | 300 ms         |
 | Inhaltstausch nach dem Klick                 | 240 ms         |
 | Neuer Inhalt ein                             | 250 ms         |
 | Ende des Flugs, dann Ansage für Screenreader | 1135 ms        |
@@ -110,7 +111,7 @@ Die Regeln:
 - „Worum es geht“ und „Was es kann“ sind immer dabei.
 - „Vorschau“ gibt es nur mit `image`.
 - „Link“ steht genau dann drin, wenn das Projekt `liveUrl` oder `repoUrl` hat.
-- Ohne „Tech-Stack“ zeigt „Worum es geht“ die Technik als Zeile.
+- `stats` und `social` haben keine Rolle und stehen in keiner Projekt-Szene.
 - Keine zwei Projekte haben dieselbe Anordnung; jedes Projekt hat eine, keine Szene ist ohne Projekt.
 
 Ein neues Projekt braucht einen Eintrag in `portfolio.ts` und eine Szene. Eine neue Farbe
@@ -157,15 +158,20 @@ Wer hier etwas ändert, muss diese Regeln halten:
   beim Klick schlagartig um. Grund und Linie malt die Fläche.
 - Foto- und Wetter-Bubble brauchen einen dunklen Grund (`tile-name`, `tile-weather`), sonst
   blitzt die Seitenfarbe durch. Unter dem ruhenden Foto ist er durchsichtig, weil er sonst am
-  geglätteten Rand durchscheint.
+  geglätteten Rand durchscheint. Auf dem Heimweg bleibt er bis zum Ende des Flugs: Bis dahin ist
+  der Kasten größer als das Foto.
 - Deckkraft und Schrumpfen abtretender Bubbles liegen auf der Fläche. Auf der Hülle hinterlässt
   Framer Motion eigene Inline-Werte.
 - `.theme-switching` nimmt die vier Elemente aus, damit ein Themenwechsel den Flug nicht abbricht.
+  Nur der Grund der Flächen bekommt dabei die 200 ms der Seite (`--ground-fade`).
+- Die feine Linie der Vorschau liegt über dem Bild (`roleContent.tsx`). Die Linie der Fläche
+  läge darunter.
 - Kein `container-type` auf Hülle, Fläche oder Schichten. Der einzige Container ist die Bühne.
 - Sichtbarer Inhalt steht nie unter `transform: scale`. Skaliert wird nur eine abtretende
   Fläche, deren Inhalt schon ausgeblendet ist.
-- Die Zeiten in `index.css` (150, 300, 450 ms) und `GONE_MS` in `BentoCell.tsx` (500 ms)
-  hängen zusammen.
+- Ausblenden (150 ms) und Abtreten (300 ms) stehen nur in `RESORT`. `index.css` bekommt sie als
+  Variablen von der Bühne, `GONE_MS` in `BentoCell.tsx` (500 ms) wird daraus berechnet. `swapMs`
+  muss mindestens so groß sein wie `fadeOutMs`.
 - Rollen-Inhalte richten ihre Schrift nach der Bühne (`cqw`, `cqh`), damit sie auch in niedrigen
   Fenstern passen.
 - Klassennamen für Farbrollen stehen als ganze Zeichenketten im Quelltext. Zusammengesetzte
