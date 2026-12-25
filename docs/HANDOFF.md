@@ -2,8 +2,6 @@
 
 Stand: 2026-12-19 · Branch: `main` (beide Dezember-Branches gemergt)
 
-Die Übergabe zum Vergrößern-Feature (Bubble-Branch) steht in [`HANDOFF-bubble-expand.md`](HANDOFF-bubble-expand.md).
-
 Dieses Dokument beschreibt, wo das Projekt gerade steht, wie du es auf einem neuen Rechner zum Laufen bringst und was als Nächstes ansteht. Die technische Gesamtarchitektur steht in [`ARCHITECTURE.md`](../ARCHITECTURE.md) und unter [`.planning/codebase/`](../.planning/codebase/).
 
 ---
@@ -85,6 +83,8 @@ Aus dem einfachen Chatbot ist ein **Agent mit Werkzeugen** geworden.
 ---
 
 ## 3. Der Plan: Bento-Umbau von 8 auf 6 Kacheln
+
+> Am 2026-12-24 entfallen: Die Startseite bleibt bei acht Kacheln.
 
 Freigegeben am 2026-12-13. **Problem:** Die Seite zeigt, wer Piotr ist, aber nicht, welche Probleme er löst. 7 von 8 Projekten sind Platzhalter, und mehrere Kacheln wiederholen sich.
 

@@ -6,15 +6,15 @@ This is a personal portfolio website for **Piotr Gosiewski**, a Developer & Agen
 
 ### Tech Stack
 
-| Layer          | Technology                                           |
-| -------------- | ---------------------------------------------------- |
-| **Frontend**   | React 18, TypeScript, Vite 6                         |
-| **Styling**    | Tailwind CSS 3.4, Custom Design System               |
-| **Animation**  | Framer Motion 11, Web Animations API (Bubble-Expand) |
-| **Icons**      | lucide-react (Ton-in-Ton-Hintergrund-Icons)          |
-| **AI Chat**    | Vercel AI SDK, Google Gemini 2.0 Flash               |
-| **Deployment** | Vercel (Edge Runtime for API)                        |
-| **Build Tool** | Vite with React plugin                               |
+| Layer          | Technology                                         |
+| -------------- | -------------------------------------------------- |
+| **Frontend**   | React 18, TypeScript, Vite 6                       |
+| **Styling**    | Tailwind CSS 3.4, Custom Design System             |
+| **Animation**  | Framer Motion 11, CSS transitions (bubble re-sort) |
+| **Icons**      | lucide-react (Ton-in-Ton-Hintergrund-Icons)        |
+| **AI Chat**    | Vercel AI SDK, Google Gemini 2.0 Flash             |
+| **Deployment** | Vercel (Edge Runtime for API)                      |
+| **Build Tool** | Vite with React plugin                             |
 
 ---
 
@@ -23,19 +23,26 @@ This is a personal portfolio website for **Piotr Gosiewski**, a Developer & Agen
 ```
 piotrgosiewski/
 ├── api/                          # Vercel Serverless Functions
-│   └── chat.ts                   # AI chat endpoint (Edge Runtime)
+│   ├── chat.ts                   # AI chat endpoint (Edge Runtime)
+│   └── weather.ts                # Hamburg weather from Open-Meteo (Edge Runtime)
 ├── docs/                         # Feature docs + handoff (see docs/HANDOFF.md)
 ├── public/                       # Static assets
 ├── src/
 │   ├── components/               # React components
 │   │   ├── bento/               # Bento grid system
-│   │   │   ├── BentoGrid.tsx    # Main grid container with stagger animation
-│   │   │   ├── BentoCell.tsx    # Cell wrapper: hover, background icon, expand/collapse
-│   │   │   ├── expandContext.ts # Which cell is expanded / animating
+│   │   │   ├── BentoGrid.tsx    # Grid / stage container, entrance and re-sort state
+│   │   │   ├── BentoCell.tsx    # Bubble: place on the stage, colour role, background icon
+│   │   │   ├── ProjectSummary.tsx # Project content for screen readers
+│   │   │   ├── sceneContext.ts  # Which project the arrangement shows
+│   │   │   ├── scenes.ts        # Arrangement per project and their rules
+│   │   │   ├── roles/           # Project content of a bubble
+│   │   │   │   ├── RoleLayer.tsx
+│   │   │   │   ├── roleContent.tsx
+│   │   │   │   └── roleColors.ts
 │   │   │   └── cells/           # Individual cell implementations
 │   │   │       ├── NameCell.tsx
 │   │   │       ├── StatsCell.tsx
-│   │   │       ├── SkillsCell.tsx
+│   │   │       ├── WeatherCell.tsx
 │   │   │       ├── AboutCell.tsx
 │   │   │       ├── ProjectsCell.tsx
 │   │   │       ├── ChatCell.tsx  # Lazy-loaded AI chat
@@ -43,16 +50,23 @@ piotrgosiewski/
 │   │   │       └── StatusCell.tsx
 │   │   ├── layout/              # Layout components
 │   │   │   └── Nav.tsx          # Top navigation
+│   │   ├── modal/
+│   │   │   └── ProjectModal.tsx # Project window below 1024px
 │   │   └── ui/                  # Reusable UI components
+│   │       ├── BrandIcons.tsx
 │   │       └── ThemeToggle.tsx  # Dark/light mode toggle
 │   ├── contexts/                # React Context providers
 │   │   └── ThemeContext.tsx     # Theme state management
 │   ├── hooks/                   # Custom React hooks
+│   │   ├── useMediaQuery.ts     # Media queries, DESKTOP_QUERY (1024px)
 │   │   ├── useTheme.ts          # Theme context hook
+│   │   ├── useWeather.ts        # Weather report for the weather cell
 │   │   └── useReducedMotion.ts  # Accessibility: respects prefers-reduced-motion
 │   ├── lib/                     # Utility libraries
-│   │   ├── animations.ts        # Framer Motion variants & transitions
-│   │   └── utils.ts             # Tailwind class merger (cn)
+│   │   ├── animations.ts        # Framer Motion variants, re-sort timings
+│   │   ├── chatConfig.ts        # Constants shared by chat UI and API
+│   │   ├── utils.ts             # Tailwind class merger (cn)
+│   │   └── weather.ts           # Weather types and labels
 │   ├── data/                    # Static data
 │   │   └── portfolio.ts         # Personal info, projects, experience, socials
 │   ├── App.tsx                  # Main app component
@@ -112,6 +126,8 @@ The application follows a **layered architecture** for separation of concerns:
 
 3. **Hooks Layer** (`src/hooks/`)
    - `useTheme`: Consumes ThemeContext
+   - `useMediaQuery`: Tells the stage layout (from 1024px) from the grid layout
+   - `useWeather`: Loads the weather report
    - `useReducedMotion`: Accessibility hook for motion preferences
    - `useChat`: From Vercel AI SDK (used in ChatCell)
 
@@ -121,7 +137,7 @@ The application follows a **layered architecture** for separation of concerns:
    - Single source of truth for portfolio content
 
 5. **Utilities** (`src/lib/`)
-   - `animations.ts`: Reusable Framer Motion variants
+   - `animations.ts`: Reusable Framer Motion variants and the re-sort timings
    - `utils.ts`: Tailwind class merging utility (`cn`)
 
 6. **API Layer** (`api/`)
@@ -139,43 +155,47 @@ App (ThemeProvider + LazyMotion)
 ├─ Nav
 │  └─ ThemeToggle
 │
-└─ BentoGrid (motion.div with stagger animation)
-   │
-   ├─ BentoCell (area="name")
-   │  └─ NameCell
-   │
-   ├─ BentoCell (area="stats")
-   │  └─ StatsCell
-   │
-   ├─ BentoCell (area="skills")
-   │  └─ SkillsCell
-   │
-   ├─ BentoCell (area="chat")
-   │  └─ ChatCell (lazy-loaded, Suspense)
-   │
-   ├─ BentoCell (area="about")
-   │  └─ AboutCell
-   │
-   ├─ BentoCell (area="projects")
-   │  └─ ProjectsCell
-   │
-   ├─ BentoCell (area="social")
-   │  └─ SocialCell
-   │
-   └─ BentoCell (area="status")
-      └─ StatusCell
+├─ BentoGrid (SceneContext; motion.div stage with stagger animation)
+│  │
+│  ├─ BentoCell (area="name")
+│  │  └─ NameCell
+│  │
+│  ├─ BentoCell (area="stats")
+│  │  └─ StatsCell
+│  │
+│  ├─ BentoCell (area="weather")
+│  │  └─ WeatherCell
+│  │
+│  ├─ BentoCell (area="chat")
+│  │  └─ ChatCell (lazy-loaded, Suspense)
+│  │
+│  ├─ BentoCell (area="about")
+│  │  └─ AboutCell
+│  │
+│  ├─ BentoCell (area="projects")
+│  │  └─ ProjectsCell
+│  │     └─ ProjectSummary (while a project is shown)
+│  │
+│  ├─ BentoCell (area="social")
+│  │  └─ SocialCell
+│  │
+│  └─ BentoCell (area="status")
+│     └─ StatusCell
+│
+└─ ProjectModal (below 1024px)
 ```
+
+The five bubbles with a role (`name`, `about`, `chat`, `weather`, `status`) also carry a `RoleLayer` with project content; `stats` and `social` leave the field.
 
 ### Component Patterns
 
-- **BentoGrid**: Container component with CSS Grid and stagger animation
-- **BentoCell**: Reusable wrapper with:
-  - Grid area assignment (`grid-area`)
+- **BentoGrid**: CSS Grid below 1024px, coordinate stage from there on; holds which project the arrangement shows
+- **BentoCell**: Reusable bubble of nested boxes (shell, surface, home layer, role layer) with:
+  - Grid area assignment (`grid-area`) below 1024px, coordinates on the stage from there on
   - Entrance animation (`cellEntrance` variant)
-  - Optional hover animation (`whileHover`)
   - Consistent padding, border-radius, overflow
   - Optional tone-in-tone background icon (`icon`, `iconDepth`, `iconClassName`)
-  - Expand/collapse button (grows to the full grid) – see `docs/features/bubble-expand.md`
+  - Project content in a second layer – see `docs/features/bubble-umsortieren.md`
 - **Cell Components**: Content-specific implementations with domain logic
 
 ---
@@ -305,7 +325,9 @@ colors: {
 
 **Cell Colour Roles** (`src/index.css`):
 
-Each coloured cell has a class (`tile-stats`, `tile-projects`, `tile-chat`, `tile-social`, `tile-about`, `tile-contact`) that sets four variables. Light values sit on the class, night values under `.dark`.
+Each coloured cell has a class (`tile-stats`, `tile-projects`, `tile-chat`, `tile-social`, `tile-about`, `tile-contact`) that sets four variables. Light values sit on the class, night values under `.dark`. `tile-name` and `tile-weather` set a ground only.
+
+In a project view a bubble swaps its `tile-*` class for a role (`role-image`, `role-text`, `role-solid`) plus the project's colour (`tone-*`), defined at the end of `src/index.css`.
 
 | Variable        | Used for                                                    |
 | --------------- | ----------------------------------------------------------- |
@@ -314,7 +336,7 @@ Each coloured cell has a class (`tile-stats`, `tile-projects`, `tile-chat`, `til
 | `--tile-accent` | Stats/projects/social row titles, chat label (light: white) |
 | `--tile-icon`   | Decorative background icon                                  |
 
-- The line is an inset `box-shadow`, so it changes no size. It is off whenever the cell is in transit: on expand it fades out when the growth starts and returns with the content after the swap; on collapse it returns after landing. The moving "ghost" surface has no line.
+- The line is an inset `box-shadow` on the bubble's surface, so it changes no size and travels with the bubble.
 - The night `--tile-icon` alphas are kept low so that text crossing an icon stroke stays readable. Re-measure contrast before raising one.
 - The weather cell and the portrait look the same in both themes.
 
@@ -327,21 +349,20 @@ Each coloured cell has a class (`tile-stats`, `tile-projects`, `tile-chat`, `til
 
 The Bento Grid uses **mobile-first responsive design**:
 
-| Breakpoint                    | Layout                    | Grid Columns               | Behavior                  |
-| ----------------------------- | ------------------------- | -------------------------- | ------------------------- |
-| **Mobile** (`< 768px`)        | Single column, scrollable | `1fr`                      | Vertical stack            |
-| **Tablet** (`768px - 1023px`) | 2 columns, scrollable     | `1fr 1fr`                  | Hybrid layout             |
-| **Desktop** (`≥ 1024px`)      | 4x3 fixed grid            | `1fr 1fr 1fr 1fr` × 3 rows | Fixed viewport, no scroll |
-| **Large** (`≥ 1280px`)        | Same structure            | Same                       | Increased gap (16px)      |
-| **XL** (`≥ 1536px`)           | Same structure            | Same                       | Increased gap (20px)      |
+| Breakpoint                    | Layout                    | Columns         | Behavior                            |
+| ----------------------------- | ------------------------- | --------------- | ----------------------------------- |
+| **Mobile** (`< 768px`)        | Single column, scrollable | `1fr`           | Vertical stack                      |
+| **Tablet** (`768px - 1023px`) | 2 columns, scrollable     | `1fr 1fr`       | Hybrid layout                       |
+| **Desktop** (`≥ 1024px`)      | 4x3 fixed stage           | 4 equal columns | Fixed viewport, no scroll, gap 12px |
+| **Large** (`≥ 1280px`)        | Same structure            | Same            | Increased gap (16px)                |
+| **XL** (`≥ 1536px`)           | Same structure            | Same            | Increased gap (20px)                |
 
-**Grid Areas** (Desktop):
+**Stage** (Desktop): the grid becomes `display: block`, and each bubble is positioned absolutely from four numbers (column, row, width, height) in `src/components/bento/scenes.ts`. The home arrangement:
 
-```css
-grid-template-areas:
-  'name     stats    skills   projects'
-  'name     about    about    projects'
-  'chat     social   status   projects';
+```
+name     stats    weather  projects
+name     about    about    projects
+chat     social   status   projects
 ```
 
 ### Animation System
@@ -362,12 +383,14 @@ grid-template-areas:
    - Stagger children: 0.08s delay between each
    - Delay children: 0.2s before starting
 
-4. **cellHoverSpring**: Hover animation
-   - Type: Spring
-   - Stiffness: 400
-   - Damping: 25
+**Bubble re-sort** (desktop, CSS transitions, timings in `RESORT`):
 
-**LazyMotion**: Uses `domAnimation` feature set for smaller bundle size.
+- The bubbles move and change size (`left`, `top`, `width`, `height`) over 650ms, 55ms apart, the one nearest the clicked row first
+- Content fades out in 150ms, is swapped 240ms after the click and fades in over 250ms
+- Bubbles without a place fade out where they are
+- With `prefers-reduced-motion: reduce` there is no flight, only the cross-fade
+
+**LazyMotion**: `App` wraps the page in `LazyMotion` with `domAnimation`, but the components import `motion` (not `m`), so the full feature set is bundled and `domAnimation` saves nothing today.
 
 ---
 
@@ -493,7 +516,7 @@ const ChatCell = lazy(() => import('./components/bento/cells/ChatCell'))
 **State Inventory:**
 
 - Global: Theme (light/dark) via ThemeContext
-- Local: Chat messages (useChat hook), form inputs, scroll positions
+- Local: Chat messages (useChat hook), form inputs, scroll positions, the shown project (BentoGrid, passed on via SceneContext)
 
 ---
 
@@ -559,7 +582,7 @@ const ChatCell = lazy(() => import('./components/bento/cells/ChatCell'))
 1. **Analytics**: Add Vercel Analytics or Plausible for traffic insights
 2. **Blog**: Add `/blog` route with MDX support
 3. **Internationalization**: Support English locale alongside German
-4. **Animations**: More sophisticated cell interactions (drag-to-reorder). Cell expand is implemented – follow-up ideas in `docs/HANDOFF.md`
+4. **Animations**: More sophisticated cell interactions (drag-to-reorder)
 5. **Chat History**: Persist chat messages to localStorage
 6. **Project Detail Pages**: Expand projects with case studies
 7. **Performance**: Implement image optimization (WebP, lazy loading)

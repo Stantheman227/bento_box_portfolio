@@ -1,8 +1,8 @@
 # Bubbles sortieren sich je Projekt um — Entwurf
 
 **Datum:** 2026-12-24
-**Status:** Von Piotr am 2026-12-24 freigegeben („Freigeben"). Danach ergänzt um seine Angaben zu den Projekt-Adressen und zur Vorschau für BPM Trainer (siehe „Projektliste").
-**Plan:** folgt nach der Freigabe (`docs/plans/2026-12-24-bubble-umsortieren-plan.md`)
+**Status:** Von Piotr am 2026-12-24 freigegeben („Freigeben"). Danach ergänzt um seine Angaben zu den Projekt-Adressen und zur Vorschau für BPM Trainer (siehe „Projektliste"). Der Plan liegt vor, das Feature ist auf dem Branch `Stantheman227/bubble-umsortieren` umgesetzt.
+**Plan:** `docs/plans/2026-12-24-bubble-umsortieren-plan.md`
 **Größe:** Projekt (zentrale Kachel-Komponente, alle acht Kacheln, Raster-CSS, neue Inhalte)
 
 ## Absicht
@@ -31,7 +31,9 @@ Wozu, in Piotrs Worten: Die neue Ansicht „zeigt Kreativität und soll beeindru
 ## Nicht-Ziele
 
 - Umsortieren auf Handy und Tablet. Unter 1024 px bleiben Raster und Projekt-Fenster,
-  wie sie sind. Nur das Vergrößern fällt auch dort weg.
+  wie sie sind. Sichtbar ändert sich auch dort: Das Vergrößern fällt weg, die Projektliste
+  hat fünf Einträge mit Bild statt sieben, und die Wetter-Kachel trägt den Open-Meteo-Hinweis
+  samt einem weiteren dunklen Verlauf oben rechts, damit der Link lesbar ist.
 - Bubbles mit der Maus ziehen. Das ist ein möglicher späterer Schritt.
 - Echte Federphysik. Die Bewegung nutzt eine feste Kurve mit leichtem Überschwingen.
 - Verlinkbare Projekt-Ansichten (Adresse je Projekt, Zurück-Taste des Browsers).
@@ -50,7 +52,8 @@ Wozu, in Piotrs Worten: Die neue Ansicht „zeigt Kreativität und soll beeindru
   Farbflächen mit zwei Zeilen Text.
 - Eine Bewegung, die hektisch wirkt oder länger als etwa eine Sekunde dauert.
 - Jede sichtbare Änderung an den Layouts unter 1024 px, über den Wegfall des
-  Vergrößerns hinaus.
+  Vergrößerns, die Projektliste (fünf Einträge mit Bild statt sieben) und den
+  Open-Meteo-Hinweis mit seinem dunklen Verlauf oben rechts in der Wetter-Kachel hinaus.
 - Verlorener Chat-Verlauf oder verlorene Formular-Eingaben.
 
 ## Ausgangslage
@@ -103,10 +106,14 @@ Ab 1024 px wird das Raster zur Bühne. Jede Bubble ist dort ein absolut gesetzte
 Kasten, dessen Lage und Größe aus den vier Zahlen berechnet werden. Wechselt die
 Szene, ändern sich nur die Zahlen, und der Browser bewegt den echten Kasten. Sichtbarer
 Inhalt wird nie skaliert. Die Startseiten-Anordnung ist dabei dieselbe wie heute, auf
-den Pixel genau.
+den Pixel genau. Sichtbar ändern sich auf der Startseite nur der fehlende Vergrößern-Knopf,
+die Projektliste (fünf Einträge mit Bild statt sieben) und die Wetter-Kachel (Open-Meteo-Hinweis
+und ein weiterer dunkler Verlauf oben rechts, damit der Link lesbar ist).
 
-Eine abwesende Bubble fliegt nicht. Sie blendet dort aus, wo sie zuletzt stand, und
-erscheint später ohne Flug an ihrem neuen Platz. Das gilt auch beim direkten Wechsel
+Eine abwesende Bubble fliegt nicht. Sie blendet dort aus, wo sie zuletzt stand; ihr
+Farbwechsel wartet, bis sie ausgeblendet ist. Kehrt sie nach mindestens 500 ms Abwesenheit
+zurück, wird sie ohne Flug an ihren neuen Platz gesetzt. Wird sie früher zurückgerufen, ist
+sie noch sichtbar und dreht in der Luft um. Das gilt auch beim direkten Wechsel
 von Projekt zu Projekt, wenn eine Rolle im nächsten Projekt fehlt oder dazukommt.
 
 Welche Szene das Ziel ist, hält ein Kontext in `BentoGrid`, der den heutigen
@@ -215,6 +222,8 @@ Meine Festlegung:
   Bubble-Grund. Die meisten sind dunkle Marinetöne, die auf dem Nachtgrund kaum zu
   sehen sind (Kontrast 1,2 bis 1,6).
 - Jeder neue Farbwert wird für beide Fassungen gemessen, wie beim Darkmode.
+- Die Zuordnungen der Farbrollen (Rolle → Grund, Projektfarbe → Klasse) stehen in
+  `src/components/bento/roles/roleColors.ts`.
 
 ### Bewegung
 
@@ -304,8 +313,8 @@ mit dem neuen Aufbau entsteht, ist als Risiko zu lesen, nicht als gemessener Feh
 
 - Die Polsterung des Rasters muss auf ein äußeres Element umziehen. Prozentwerte eines
   absolut gesetzten Kastens beziehen sich auf den Polsterkasten des Elternteils.
-- Ab 1024 px muss `grid-template-areas` ausdrücklich auf `none` stehen. Sonst gilt die
-  Tablet-Vorlage mit sechs Zeilen weiter, und die Zeilen schrumpfen.
+- Ab 1024 px steht die Bühne auf `display: block` (statt `grid-template-areas: none`).
+  Sonst gilt die Tablet-Vorlage mit sechs Zeilen weiter, und die Zeilen schrumpfen.
 - Die Polsterung muss von der Hülle in die Schichten, weil beide Schichten in fester
   Größe in der Hülle liegen und die Hülle sie nur beschneidet.
 - Die Heimat-Schicht bleibt die ganze Projekt-Szene über in ihrer Heimatgröße, nicht
@@ -398,9 +407,12 @@ Eintritts-Animation. Der Test liegt in `spike/resort/` und wird nicht übernomme
 
 - `npm run build` und `npm run lint` laufen durch.
 - Unter 1024 px: Vorher-Nachher-Bilder bei 375 und 768 px, hell und dunkel, ohne
-  Unterschied außer dem fehlenden Vergrößern-Knopf und dem Open-Meteo-Hinweis.
+  Unterschied außer dem fehlenden Vergrößern-Knopf, der Projektliste (fünf Einträge mit Bild
+  statt sieben), dem Open-Meteo-Hinweis und dem dunklen Verlauf oben rechts in der Wetter-Kachel.
 - Startseite ab 1024 px: Vorher-Nachher-Bilder bei 1024, 1440 und 1920 px, hell und dunkel,
-  ohne Unterschied außer dem fehlenden Vergrößern-Knopf und dem Open-Meteo-Hinweis.
+  ohne Unterschied außer dem fehlenden Vergrößern-Knopf, der Projektliste (fünf Einträge mit
+  Bild statt sieben), dem Open-Meteo-Hinweis und dem dunklen Verlauf oben rechts in der
+  Wetter-Kachel.
 - Jede der fünf Projekt-Szenen bei 1024×768, 1366×650 und 1440×900: kein abgeschnittener Text.
 - Zustand: Chat-Nachricht und Formular-Text eingeben, Projekt öffnen, zurück. Beides ist
   da, der Chat steht an derselben Stelle, das Video läuft weiter.
