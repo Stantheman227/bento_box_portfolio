@@ -45,8 +45,10 @@ function Preview({ project, rows }: RoleContentProps) {
           // The picture itself fades into the ground of the bubble. A dark layer on top
           // would leave a light hairline of the picture along the rounded edge. At the
           // height of the title 15% of it are left, so the type stays readable on white.
+          // One pixel larger all round: at fractional positions the browser snaps it
+          // inwards, and the dark ground would stand beside it as a grey line.
           className={cn(
-            'absolute inset-0 h-full w-full object-cover object-left-top',
+            'absolute -inset-px h-[calc(100%_+_2px)] w-[calc(100%_+_2px)] max-w-none object-cover object-left-top',
             rows === 1
               ? '[mask-image:linear-gradient(to_top,transparent,rgb(0_0_0/0.15)_calc(1.5rem_+_6cqh),black_calc(1.5rem_+_15cqh))]'
               : '[mask-image:linear-gradient(to_top,transparent,rgb(0_0_0/0.15)_calc(1.5rem_+_9.5cqh),black_calc(1.5rem_+_25cqh))]',
@@ -69,6 +71,8 @@ function Preview({ project, rows }: RoleContentProps) {
           {project.tag}
         </p>
       </div>
+      {/* The picture covers the line of the surface, so it gets one on top. */}
+      <div className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-black/10 dark:ring-white/10" />
     </div>
   )
 }

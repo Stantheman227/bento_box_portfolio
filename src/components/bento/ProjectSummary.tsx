@@ -14,6 +14,7 @@ export default function ProjectSummary() {
     <section className="sr-only" aria-label="Projekt">
       <h2>{project.title}</h2>
       <p>{project.description}</p>
+      {project.outcome && <p>{project.outcome}</p>}
       <ul>
         {project.features.map((feature) => (
           <li key={feature}>{feature}</li>

@@ -140,7 +140,7 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Schlie\u00dfen"
+                aria-label="Schließen"
                 className="group/tl relative h-3 w-3 rounded-full bg-[#FF5F57] transition-[filter] duration-150 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5F57]/50 before:absolute before:-inset-3 before:content-['']"
               >
                 <span className="absolute inset-0 rounded-full ring-1 ring-inset ring-black/10" />

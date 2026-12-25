@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -36,7 +37,8 @@ const FLIGHT_END_MS = RESORT.flightMs + BUBBLES.length * RESORT.staggerMs + 100
 const stageStyle = {
   '--resort-flight': `${RESORT.flightMs}ms`,
   '--resort-ease': RESORT.easing,
-  '--role-fade-out': `${RESORT.fadeOutMs}ms`,
+  '--content-fade-out': `${RESORT.fadeOutMs}ms`,
+  '--resort-leave': `${RESORT.leaveMs}ms`,
   '--role-fade-in': `${RESORT.fadeInMs}ms`,
 } as MotionStyle
 
@@ -113,8 +115,9 @@ export default function BentoGrid({ children }: BentoGridProps) {
     return () => window.clearTimeout(timer)
   }, [desktop])
 
-  // Also when `desktop` changes: the timers of an aborted flight are void.
-  useEffect(
+  // Also when `desktop` changes: the timers of an aborted flight are void. In a layout
+  // effect, so none of them can come due between the reset and the cleanup.
+  useLayoutEffect(
     () => () => {
       window.clearTimeout(swapTimer.current)
       window.clearTimeout(flightTimer.current)
@@ -152,7 +155,8 @@ export default function BentoGrid({ children }: BentoGridProps) {
       )
       window.clearTimeout(flightTimer.current)
       flightTimer.current = window.setTimeout(() => {
-        setScene((prev) => ({ ...prev, flying: false }))
+        // Without the delays, or a new --gap on a resize would replay the stagger.
+        setScene((prev) => ({ ...prev, flying: false, delays: {} }))
         const project = projects.find(({ id }) => id === next)
         setAnnouncement(
           project

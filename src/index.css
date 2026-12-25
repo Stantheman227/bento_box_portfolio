@@ -271,8 +271,9 @@
 }
 
 /* ─── Re-sort: the bubbles take the places of another scene ───
-   Timings that JavaScript shares stand in RESORT (src/lib/animations.ts):
-   the content fades out within fadeOutMs and is swapped after swapMs. */
+   Timings that JavaScript shares come from RESORT (src/lib/animations.ts), as variables
+   on the stage: the content fades out within --content-fade-out and is swapped after
+   swapMs; a leaving bubble then goes within --resort-leave. */
 
 /* Project colours. --tone-solid carries white type, --tone-accent stands on the dark
    ground of .role-text; both reach 4.5:1 in both themes, re-measure before changing one. */
@@ -345,10 +346,14 @@
   --tile-accent: #ffffff;
 }
 
-.dark .role-text,
-.dark .role-image {
+.dark .role-text {
   --tile-bg: #141416;
   --tile-line: rgb(255 255 255 / 0.1);
+}
+
+/* No line: the preview draws its own, above the picture. */
+.dark .role-image {
+  --tile-bg: #141416;
 }
 
 .bento-surface {
@@ -362,7 +367,7 @@
 }
 
 .bento-home {
-  transition: opacity 150ms ease;
+  transition: opacity var(--content-fade-out) ease;
 }
 
 .bento-role {
@@ -375,8 +380,8 @@
   opacity: 0;
   visibility: hidden;
   transition:
-    opacity var(--role-fade-out) ease,
-    visibility 0s var(--role-fade-out);
+    opacity var(--content-fade-out) ease,
+    visibility 0s var(--content-fade-out);
 }
 
 /* The contact bubble is light and carries dark type, its project colour carries white
@@ -387,28 +392,37 @@
 
 /* The photo covers its bubble, and a dark ground would show through its smoothed
    edge. So there is none while the home page rests. It has to be there at once when
-   the photo starts to fade out, and until it has faded in again. */
+   the photo starts to fade out, and until the flight home has ended: the photo has its
+   final size all the way, the bubble around it does not. */
 .bento-surface.tile-name {
   --ground-fade: 0s;
 }
 
 .bento-surface.tile-name.is-resting {
   --tile-bg: transparent;
-  --ground-fade: 0s 150ms;
+  --ground-fade: 0s var(--content-fade-out);
+}
+
+/* A theme switch reads as one cross-fade: the grounds take as long as the page
+   (.theme-switching at the top). The photo's ground is the same in both themes and must
+   keep appearing at once. */
+.theme-switching .bento-surface:not(.tile-name) {
+  --ground-fade: 200ms ease;
 }
 
 @media (min-width: 1024px) {
   /* Leaves once its content has faded out, so visible content is never scaled. The
      ground waits until the bubble is gone. */
   .bento-surface.is-away {
+    --gone: calc(var(--content-fade-out) + var(--resort-leave));
     opacity: 0;
     visibility: hidden;
     transition:
-      background-color 400ms ease 450ms,
-      box-shadow 300ms ease 450ms,
-      opacity 300ms ease 150ms,
-      transform 300ms ease 150ms,
-      visibility 0s 450ms;
+      background-color 400ms ease var(--gone),
+      box-shadow 300ms ease var(--gone),
+      opacity var(--resort-leave) ease var(--content-fade-out),
+      transform var(--resort-leave) ease var(--content-fade-out),
+      visibility 0s var(--gone);
   }
 
   /* Returns at its new place, after the others and in its new colour: only a fade, no

@@ -96,7 +96,6 @@ export const projects: Project[] = [
       'REST API & Webhooks',
     ],
     liveUrl: 'https://paranote.de',
-    repoUrl: 'https://github.com/piotrgosiewski/paranote',
   },
   {
     id: 'portfolio-site',

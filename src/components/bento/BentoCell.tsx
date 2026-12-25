@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode, RefObject } from 'react'
 import { motion, type MotionStyle } from 'framer-motion'
 import type { LucideIcon } from 'lucide-react'
-import { cellEntrance } from '../../lib/animations'
+import { RESORT, cellEntrance } from '../../lib/animations'
 import { projects } from '../../data/portfolio'
 import { cn } from '../../lib/utils'
 import RoleLayer from './roles/RoleLayer'
@@ -12,6 +12,7 @@ import {
   HOME,
   PROJECTS_SLOT,
   ROLE_OF,
+  hasRole,
   slotFor,
   type BubbleId,
   type Slot,
@@ -56,7 +57,7 @@ const iconDepthStyles: Record<
 }
 
 /** A bubble that leaves is invisible after this time (.is-away in index.css), plus a margin. */
-const GONE_MS = 500
+const GONE_MS = RESORT.fadeOutMs + RESORT.leaveMs + 50
 
 interface Placement {
   slot: Slot
@@ -155,7 +156,7 @@ export default function BentoCell({
 }: BentoCellProps) {
   const MotionComponent = motion[Component] as typeof motion.div
   const depth = iconDepthStyles[iconDepth]
-  const { target, shown, contentOn, delays } = useScene()
+  const { target, shown, contentOn, flying, delays } = useScene()
   const { slot, away, placing, moving, shellRef } = usePlacement(area)
   const homeRef = useRef<HTMLDivElement>(null)
   const isProjects = area === 'projects'
@@ -165,7 +166,8 @@ export default function BentoCell({
   // The home layer never unmounts, it only steps aside for the project content.
   const covered = !isProjects && shown !== null
   const homeVisible = isProjects || (shown === null && contentOn)
-  const resting = target === null && homeVisible
+  // Not before the flight has ended: until then the shell is larger than its content.
+  const resting = target === null && homeVisible && !flying
 
   // The colour changes with the content. A bubble that is absent from the shown scene
   // has none; it takes the colour it needs next while it is still out of sight.
@@ -259,7 +261,7 @@ export default function BentoCell({
             role={role}
             project={part?.project ?? null}
             slot={part?.slot ?? null}
-            hasStack={slotFor('weather', shown) !== null}
+            hasStack={hasRole('stack', shown)}
             visible={contentOn && part !== null}
           />
         )}

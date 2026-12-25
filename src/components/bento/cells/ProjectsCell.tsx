@@ -50,7 +50,7 @@ export default function ProjectsCell({ onProjectClick }: ProjectsCellProps) {
               {'image' in project && project.image ? (
                 <img
                   src={project.image}
-                  alt={project.title}
+                  alt=""
                   className={[
                     'shrink-0 rounded-md object-cover object-top',
                     // Mobile: slightly larger; Desktop: compact
@@ -86,6 +86,7 @@ export default function ProjectsCell({ onProjectClick }: ProjectsCellProps) {
                     {project.title}
                   </p>
                   <span
+                    aria-hidden="true"
                     className={cn(
                       'text-[10px] transition-all duration-200 group-hover/proj:translate-x-0.5 group-hover/proj:text-white group-active/proj:translate-x-0.5 group-active/proj:text-white',
                       active

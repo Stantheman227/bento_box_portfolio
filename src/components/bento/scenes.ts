@@ -94,6 +94,13 @@ export function slotFor(bubble: BubbleId, sceneId: string | null): Slot | null {
   return PROJECT_SCENES[sceneId]?.[bubble] ?? null
 }
 
+/** Whether the bubble that plays this role has a place in the scene. */
+export function hasRole(role: Role, sceneId: string | null): boolean {
+  return BUBBLES.some(
+    (bubble) => ROLE_OF[bubble] === role && slotFor(bubble, sceneId) !== null,
+  )
+}
+
 // Project scenes arrange a square field of this size; the fourth column belongs
 // to the projects tile.
 const FIELD = 3

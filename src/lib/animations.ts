@@ -33,12 +33,18 @@ export const gridStagger: Variants = {
   },
 }
 
-/** The bubbles re-sort for a project. The matching fades stand at the end of index.css. */
+/**
+ * The bubbles re-sort for a project. The matching fades stand at the end of index.css
+ * and get their times from here.
+ * swapMs must be at least fadeOutMs, or the old content is swapped while still visible.
+ */
 export const RESORT = {
   flightMs: 650,
   staggerMs: 55,
   swapMs: 240,
   fadeOutMs: 150,
+  /** A leaving bubble fades and shrinks for this long, once its content has faded out. */
+  leaveMs: 300,
   fadeInMs: 250,
   easing: 'cubic-bezier(0.3, 1.25, 0.45, 1)',
 } as const
