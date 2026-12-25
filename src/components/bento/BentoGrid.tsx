@@ -36,6 +36,8 @@ const FLIGHT_END_MS = RESORT.flightMs + BUBBLES.length * RESORT.staggerMs + 100
 const stageStyle = {
   '--resort-flight': `${RESORT.flightMs}ms`,
   '--resort-ease': RESORT.easing,
+  '--role-fade-out': `${RESORT.fadeOutMs}ms`,
+  '--role-fade-in': `${RESORT.fadeInMs}ms`,
 } as MotionStyle
 
 /** The bubble closest to the clicked row starts first. */
@@ -67,6 +69,8 @@ export default function BentoGrid({ children }: BentoGridProps) {
   const desktop = useMediaQuery(DESKTOP_QUERY)
   const stageRef = useRef<HTMLDivElement>(null)
   const entranceEnd = useRef(Infinity)
+  // Held, so the browser keeps the images
+  const preloaded = useRef<HTMLImageElement[]>([])
   const swapTimer = useRef<number>()
   const flightTimer = useRef<number>()
 
@@ -84,6 +88,27 @@ export default function BentoGrid({ children }: BentoGridProps) {
   useEffect(() => {
     entranceEnd.current = performance.now() + ENTRANCE_MS
   }, [])
+
+  // The previews should be loaded and decoded before the first click can open one.
+  useEffect(() => {
+    if (!desktop) return
+    const timer = window.setTimeout(
+      () => {
+        preloaded.current = projects
+          .flatMap(({ image, imageDark }) => [image, imageDark])
+          .filter((src) => src !== undefined)
+          .map((src) => {
+            const image = new Image()
+            image.src = src
+            // A missing image is the preview's problem, not ours.
+            image.decode().catch(() => {})
+            return image
+          })
+      },
+      Math.max(0, entranceEnd.current - performance.now()),
+    )
+    return () => window.clearTimeout(timer)
+  }, [desktop])
 
   // Also when `desktop` changes: the timers of an aborted flight are void.
   useEffect(

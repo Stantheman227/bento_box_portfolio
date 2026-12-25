@@ -206,6 +206,10 @@
    Each shell is placed by its slot: --c column, --r row, --w and --h size in fields.
    The home layer keeps the size of its home slot (--hw, --hh), measured on the stage
    and not on the shell. */
+.bento-role {
+  display: none;
+}
+
 @media (min-width: 1024px) {
   .bento-grid {
     display: block;
@@ -223,6 +227,20 @@
     );
     height: calc(
       var(--h) * ((100% - 2 * var(--gap)) / 3) + (var(--h) - 1) * var(--gap)
+    );
+  }
+
+  /* Lies on the home layer and has the size of its slot in the shown scene (--rw, --rh). */
+  .bento-role {
+    display: block;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: calc(
+      var(--rw) * ((100cqw - 3 * var(--gap)) / 4) + (var(--rw) - 1) * var(--gap)
+    );
+    height: calc(
+      var(--rh) * ((100cqh - 2 * var(--gap)) / 3) + (var(--rh) - 1) * var(--gap)
     );
   }
 
@@ -255,12 +273,80 @@
 /* ─── Re-sort: the bubbles take the places of another scene ───
    Timings that JavaScript shares stand in RESORT (src/lib/animations.ts):
    the content fades out within fadeOutMs and is swapped after swapMs. */
+
+/* Project colours. --tone-solid carries white type, --tone-accent stands on the dark
+   ground of .role-text; both reach 4.5:1 in both themes, re-measure before changing one. */
+.tone-violet {
+  --tone-solid: #8338ec;
+  --tone-accent: #b79cff;
+}
+
+.dark .tone-violet {
+  --tone-solid: #1a1030;
+  --tone-line: rgb(131 56 236 / 0.5);
+}
+
+.tone-amber {
+  --tone-solid: #b45309;
+  --tone-accent: #fdba74;
+}
+
+.dark .tone-amber {
+  --tone-solid: #2a1606;
+  --tone-line: rgb(180 83 9 / 0.55);
+}
+
+.tone-rose {
+  --tone-solid: #e11450;
+  --tone-accent: #ff6b8f;
+}
+
+.dark .tone-rose {
+  --tone-solid: #2a0a14;
+  --tone-line: rgb(225 20 80 / 0.5);
+}
+
+.tone-blue {
+  --tone-solid: #3b5bff;
+  --tone-accent: #8c9dff;
+}
+
+.dark .tone-blue {
+  --tone-solid: #0d1230;
+  --tone-line: rgb(59 91 255 / 0.5);
+}
+
+.tone-green {
+  --tone-solid: #1f7a3d;
+  --tone-accent: #6fd08c;
+}
+
+.dark .tone-green {
+  --tone-solid: #0c2415;
+  --tone-line: rgb(31 122 61 / 0.55);
+}
+
+/* What a project bubble paints, on the same element as its tone. */
+.role-solid {
+  --tile-bg: var(--tone-solid);
+  --tile-line: var(--tone-line, transparent);
+  --tile-accent: #ffffff;
+}
+
 .role-text {
   --tile-bg: #09090b;
   --tile-line: transparent;
+  --tile-accent: var(--tone-accent);
 }
 
-.dark .role-text {
+.role-image {
+  --tile-bg: #09090b;
+  --tile-line: transparent;
+  --tile-accent: #ffffff;
+}
+
+.dark .role-text,
+.dark .role-image {
   --tile-bg: #141416;
   --tile-line: rgb(255 255 255 / 0.1);
 }
@@ -277,6 +363,26 @@
 
 .bento-home {
   transition: opacity 150ms ease;
+}
+
+.bento-role {
+  /* ease-in: the ground changes first, the type follows. */
+  transition: opacity var(--role-fade-in) ease-in;
+}
+
+/* Hidden, not only transparent: it would catch the clicks for the home layer. */
+.bento-role.is-off {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--role-fade-out) ease,
+    visibility 0s var(--role-fade-out);
+}
+
+/* The contact bubble is light and carries dark type, its project colour carries white
+   type. The ground has to be there before the new type is readable. */
+.bento-surface:is(.role-solid, .tile-contact) {
+  --ground-fade: 120ms ease-out;
 }
 
 /* The photo covers its bubble, and a dark ground would show through its smoothed
@@ -305,13 +411,10 @@
       visibility 0s 450ms;
   }
 
-  /* Returns at its new place, after the others: only a fade, no growing. The class is
-     gone after one frame, the fade it has started runs on. */
+  /* Returns at its new place, after the others and in its new colour: only a fade, no
+     growing. The class is gone after one frame, the fade it has started runs on. */
   .is-placing .bento-surface {
-    transition:
-      background-color 400ms ease,
-      box-shadow 300ms ease,
-      opacity 300ms ease 400ms;
+    transition: opacity 300ms ease 400ms;
   }
 }
 

@@ -3,11 +3,15 @@ import type { ReactNode, RefObject } from 'react'
 import { motion, type MotionStyle } from 'framer-motion'
 import type { LucideIcon } from 'lucide-react'
 import { cellEntrance } from '../../lib/animations'
+import { projects } from '../../data/portfolio'
 import { cn } from '../../lib/utils'
+import RoleLayer from './roles/RoleLayer'
+import { ROLE_SURFACE, TONE_CLASS } from './roles/roleColors'
 import { useScene } from './sceneContext'
 import {
   HOME,
   PROJECTS_SLOT,
+  ROLE_OF,
   slotFor,
   type BubbleId,
   type Slot,
@@ -104,6 +108,14 @@ function usePlacement(area: BentoCellProps['area']): Placement {
   return { slot, away, placing, moving, shellRef }
 }
 
+/** Project and place of a bubble in a project scene; `null` if it has no part in it. */
+function partIn(area: BentoCellProps['area'], sceneId: string | null) {
+  if (area === 'projects' || sceneId === null) return null
+  const slot = slotFor(area, sceneId)
+  const project = projects.find(({ id }) => id === sceneId)
+  return slot && project ? { slot, project } : null
+}
+
 interface BentoCellProps {
   area: BubbleId | 'projects'
   ariaLabel?: string
@@ -124,9 +136,10 @@ interface BentoCellProps {
 }
 
 /**
- * Three nested boxes: the shell takes the cell's place, the surface paints ground
- * and line and clips, the home layer holds the content at its home-page size.
- * Position and size of shell and home layer from 1024px on: end of index.css.
+ * Nested boxes: the shell takes the cell's place, the surface paints ground and line
+ * and clips. In it lie the home layer, which holds the content at its home-page size,
+ * and the role layer with the project content.
+ * Position and size of shell and layers from 1024px on: end of index.css.
  */
 export default function BentoCell({
   area,
@@ -153,7 +166,12 @@ export default function BentoCell({
   const covered = !isProjects && shown !== null
   const homeVisible = isProjects || (shown === null && contentOn)
   const resting = target === null && homeVisible
-  const hasRole = covered && slotFor(area, shown) !== null
+
+  // The colour changes with the content. A bubble that is absent from the shown scene
+  // has none; it takes the colour it needs next while it is still out of sight.
+  const role = isProjects ? undefined : ROLE_OF[area]
+  const part = partIn(area, shown)
+  const painted = part ?? (covered ? partIn(area, target) : null)
 
   // React 18 does not know `inert` as an attribute.
   useEffect(() => {
@@ -196,7 +214,9 @@ export default function BentoCell({
           // shadow, not a border: no size change, follows the radius, doesn't scroll.
           'bg-tile shadow-[inset_0_0_0_1px_var(--tile-line)]',
           // Swapped, never added: one colour role at a time
-          hasRole ? 'role-text' : tile,
+          role && painted
+            ? [ROLE_SURFACE[role], TONE_CLASS[painted.project.tone]]
+            : tile,
           resting && 'is-resting',
           away && 'is-away',
         )}
@@ -229,6 +249,15 @@ export default function BentoCell({
           )}
           {children}
         </div>
+        {role && (
+          <RoleLayer
+            role={role}
+            project={part?.project ?? null}
+            slot={part?.slot ?? null}
+            hasStack={slotFor('weather', shown) !== null}
+            visible={contentOn && part !== null}
+          />
+        )}
       </div>
     </MotionComponent>
   )
