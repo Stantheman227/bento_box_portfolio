@@ -42,20 +42,18 @@ function Preview({ project, rows }: RoleContentProps) {
           src={src}
           alt=""
           onError={() => setFailedSrc(src)}
-          className="absolute inset-0 h-full w-full object-cover object-left-top"
+          // The picture itself fades into the ground of the bubble. A dark layer on top
+          // would leave a light hairline of the picture along the rounded edge. At the
+          // height of the title 15% of it are left, so the type stays readable on white.
+          className={cn(
+            'absolute inset-0 h-full w-full object-cover object-left-top',
+            rows === 1
+              ? '[mask-image:linear-gradient(to_top,transparent,rgb(0_0_0/0.15)_calc(1.5rem_+_6cqh),black_calc(1.5rem_+_15cqh))]'
+              : '[mask-image:linear-gradient(to_top,transparent,rgb(0_0_0/0.15)_calc(1.5rem_+_9.5cqh),black_calc(1.5rem_+_25cqh))]',
+          )}
         />
       )}
-      {/* The gradient belongs to the text, so the type always stands on its dark part. */}
-      <div
-        className={cn(
-          'relative mt-auto flex items-end justify-between gap-4',
-          'bg-gradient-to-t from-neutral-black via-neutral-black/85 via-50% to-transparent',
-          // The night ground, or the bubble would end in the colour of the page
-          'dark:from-[#141416] dark:via-[#141416]/85',
-          'px-5 pb-5 lg:px-4 lg:pb-4 xl:px-6 xl:pb-6',
-          rows === 1 ? 'pt-[10cqh]' : 'pt-[16cqh]',
-        )}
-      >
+      <div className="relative mt-auto flex items-end justify-between gap-4 px-5 pb-5 lg:px-4 lg:pb-4 xl:px-6 xl:pb-6">
         <p
           className={cn(
             DISPLAY,
