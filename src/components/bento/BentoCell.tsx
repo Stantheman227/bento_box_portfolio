@@ -172,6 +172,10 @@ export default function BentoCell({
   const role = isProjects ? undefined : ROLE_OF[area]
   const part = partIn(area, shown)
   const painted = part ?? (covered ? partIn(area, target) : null)
+  // For screen readers a project scene has two bubbles: the projects tile, which
+  // holds the project's content in one piece, and the links.
+  const isLink = role === 'link' && part !== null
+  const silent = covered && !isLink
 
   // React 18 does not know `inert` as an attribute.
   useEffect(() => {
@@ -185,7 +189,8 @@ export default function BentoCell({
     <MotionComponent
       ref={shellRef}
       variants={cellEntrance}
-      aria-label={ariaLabel}
+      aria-label={isLink ? 'Links zum Projekt' : ariaLabel}
+      aria-hidden={silent || undefined}
       data-bubble={area}
       style={
         {

@@ -1,7 +1,7 @@
-import { useRef } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { projects, type Project } from '../../../data/portfolio'
 import { cn } from '../../../lib/utils'
+import ProjectSummary from '../ProjectSummary'
 import { useScene } from '../sceneContext'
 
 interface ProjectsCellProps {
@@ -11,39 +11,14 @@ interface ProjectsCellProps {
 
 export default function ProjectsCell({ onProjectClick }: ProjectsCellProps) {
   const { target, desktop, open, home } = useScene()
-  const listRef = useRef<HTMLDivElement>(null)
-
-  const goBack = () => {
-    // The button is about to disappear and would take the focus with it.
-    listRef.current
-      ?.querySelector<HTMLElement>(`[data-project="${target}"]`)
-      ?.focus()
-    home()
-  }
 
   return (
     <>
-      <button
-        type="button"
-        onClick={goBack}
-        aria-label="Zurück zur Übersicht"
-        className={cn(
-          'absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-md text-white',
-          'focus-visible:outline focus-visible:outline-2 focus-visible:outline-white',
-          target === null && 'invisible',
-        )}
-      >
-        <ArrowLeft aria-hidden="true" className="h-4 w-4" />
-      </button>
-
       <span className="font-mono text-[10px] uppercase tracking-widest text-white/60">
         Ausgewählte Arbeiten
       </span>
 
-      <div
-        ref={listRef}
-        className="mt-3 flex flex-1 flex-col justify-start gap-0 lg:justify-between"
-      >
+      <div className="mt-3 flex flex-1 flex-col justify-start gap-0 lg:justify-between">
         {projects.map((project, i) => {
           const active = project.id === target
           return (
@@ -51,6 +26,7 @@ export default function ProjectsCell({ onProjectClick }: ProjectsCellProps) {
               type="button"
               key={project.title}
               data-project={project.id}
+              aria-pressed={desktop ? active : undefined}
               onClick={(event) => {
                 if (desktop) open(project.id, event.currentTarget)
                 else onProjectClick(project)
@@ -143,6 +119,23 @@ export default function ProjectsCell({ onProjectClick }: ProjectsCellProps) {
           )
         })}
       </div>
+
+      {/* After the rows, so Tab goes from the list to the button and on to the links */}
+      <button
+        type="button"
+        onClick={home}
+        data-back
+        aria-label="Zurück zur Übersicht"
+        className={cn(
+          'absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-md text-white',
+          'focus-visible:outline focus-visible:outline-2 focus-visible:outline-white',
+          target === null && 'invisible',
+        )}
+      >
+        <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+      </button>
+
+      <ProjectSummary />
     </>
   )
 }

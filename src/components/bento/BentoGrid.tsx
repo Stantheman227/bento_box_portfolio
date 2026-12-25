@@ -75,7 +75,9 @@ export default function BentoGrid({ children }: BentoGridProps) {
   const flightTimer = useRef<number>()
 
   const [scene, setScene] = useState(HOME_AT_REST)
-  const { target, flying } = scene
+  const { target, shown, flying } = scene
+  // Read out by screen readers, once the arrangement has come to rest.
+  const [announcement, setAnnouncement] = useState('')
 
   // Crossing 1024px in either direction leads home without a flight. Reset while
   // rendering, so no frame shows a project scene in the other layout.
@@ -83,6 +85,7 @@ export default function BentoGrid({ children }: BentoGridProps) {
   if (desktop !== wasDesktop) {
     setWasDesktop(desktop)
     setScene(HOME_AT_REST)
+    setAnnouncement('')
   }
 
   useEffect(() => {
@@ -133,6 +136,8 @@ export default function BentoGrid({ children }: BentoGridProps) {
         flying: true,
         delays,
       }))
+      // Emptied, so the same text as before is announced again.
+      setAnnouncement('')
 
       // A new click replaces both timers, so stages in between are never shown.
       window.clearTimeout(swapTimer.current)
@@ -146,17 +151,29 @@ export default function BentoGrid({ children }: BentoGridProps) {
         RESORT.swapMs,
       )
       window.clearTimeout(flightTimer.current)
-      flightTimer.current = window.setTimeout(
-        () => setScene((prev) => ({ ...prev, flying: false })),
-        FLIGHT_END_MS,
-      )
+      flightTimer.current = window.setTimeout(() => {
+        setScene((prev) => ({ ...prev, flying: false }))
+        const project = projects.find(({ id }) => id === next)
+        setAnnouncement(
+          project
+            ? `Projekt ${project.title} geöffnet`
+            : 'Zurück zur Übersicht',
+        )
+      }, FLIGHT_END_MS)
     },
     [flying, reduced],
   )
 
   const home = useCallback(() => {
     if (target === null) return
-    const row = stageRef.current?.querySelector(`[data-project="${target}"]`)
+    const row = stageRef.current?.querySelector<HTMLElement>(
+      `[data-project="${target}"]`,
+    )
+    // The back button and the project content are about to disappear and would
+    // take the focus with them.
+    if (document.activeElement?.closest('[data-back], .bento-role')) {
+      row?.focus()
+    }
     steer(null, row)
   }, [steer, target])
 
@@ -187,6 +204,12 @@ export default function BentoGrid({ children }: BentoGridProps) {
     // The spacing sits on a frame around the stage: the cells are placed in percent
     // of the stage, and those would count its own padding.
     <div className="min-h-0 px-4 py-6 md:px-[8vw] md:py-[5vh] lg:h-screen lg:px-[4vw] lg:py-[6vh] xl:px-[6vw] xl:py-[8vh] 2xl:px-[8vw] 2xl:py-[10vh]">
+      {/* The visible h1 lies in the photo bubble, which a project covers. Each of
+          these keeps its own slot: the stage behind them must never remount. */}
+      {shown !== null && <h1 className="sr-only">Piotr Gosiewski</h1>}
+      <p role="status" className="sr-only">
+        {announcement}
+      </p>
       <SceneContext.Provider value={value}>
         <motion.div
           ref={stageRef}
