@@ -35,6 +35,12 @@ export const HOME: Record<BubbleId, Slot> = {
 
 export const PROJECTS_SLOT: Slot = [3, 0, 1, 3]
 
+// In a project scene the tile gives up its top eighth to the way back; its bottom
+// edge stays. A row is a third of the field, so an eighth of the height is 3/8 row.
+// The strip includes the gap below the button.
+export const BACK_SLOT: Slot = [3, 0, 1, 3 / 8]
+export const PROJECTS_OPEN_SLOT: Slot = [3, 3 / 8, 1, 3 - 3 / 8]
+
 /** Bubbles without a role leave the field in every project scene. */
 export const ROLE_OF: Partial<Record<BubbleId, Role>> = {
   name: 'preview',

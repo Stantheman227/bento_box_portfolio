@@ -1,4 +1,3 @@
-import { ArrowLeft } from 'lucide-react'
 import { projects, type Project } from '../../../data/portfolio'
 import { cn } from '../../../lib/utils'
 import ProjectSummary from '../ProjectSummary'
@@ -10,7 +9,7 @@ interface ProjectsCellProps {
 }
 
 export default function ProjectsCell({ onProjectClick }: ProjectsCellProps) {
-  const { target, desktop, open, home } = useScene()
+  const { target, desktop, open } = useScene()
 
   return (
     <>
@@ -120,21 +119,6 @@ export default function ProjectsCell({ onProjectClick }: ProjectsCellProps) {
           )
         })}
       </div>
-
-      {/* After the rows, so Tab goes from the list to the button and on to the links */}
-      <button
-        type="button"
-        onClick={home}
-        data-back
-        aria-label="Zurück zur Übersicht"
-        className={cn(
-          'absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-md text-white',
-          'focus-visible:outline focus-visible:outline-2 focus-visible:outline-white',
-          target === null && 'invisible',
-        )}
-      >
-        <ArrowLeft aria-hidden="true" className="h-4 w-4" />
-      </button>
 
       <ProjectSummary />
     </>

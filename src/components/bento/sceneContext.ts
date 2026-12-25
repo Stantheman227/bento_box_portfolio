@@ -11,7 +11,7 @@ export interface SceneState {
   flying: boolean
   desktop: boolean
   /** Start delay of each bubble in ms; a missing entry means none. */
-  delays: Partial<Record<BubbleId, number>>
+  delays: Partial<Record<BubbleId | 'projects', number>>
   /** The project that is already the `target` leads home. `from` is the clicked row. */
   open: (projectId: string, from?: Element | null) => void
   home: () => void

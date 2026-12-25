@@ -5,6 +5,11 @@
 **Plan:** `docs/plans/2026-12-24-bubble-umsortieren-plan.md`
 **Größe:** Projekt (zentrale Kachel-Komponente, alle acht Kacheln, Raster-CSS, neue Inhalte)
 
+> **Geändert am 2026-12-25:** Die Projekt-Kachel wird in einer Projekt-Szene oben um ein Achtel
+> kürzer, darüber steht eine eigene Zurück-Bubble. Der Knopf oben rechts in der Kachel ist
+> entfallen, und die Projektzeilen rücken beim Klick nach unten. Gültiger Stand:
+> [`../features/bubble-umsortieren.md`](../features/bubble-umsortieren.md).
+
 ## Absicht
 
 Piotr will das Bento-Raster beweglich machen. Erster Schritt: Ein Klick auf ein Projekt

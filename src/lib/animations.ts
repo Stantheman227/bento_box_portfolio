@@ -46,6 +46,10 @@ export const RESORT = {
   /** A leaving bubble fades and shrinks for this long, once its content has faded out. */
   leaveMs: 300,
   fadeInMs: 250,
+  /** On the way home the projects tile waits, so the back button can be seen leaving. */
+  backHoldMs: 240,
+  /** The back button's way out. */
+  backExitMs: 360,
   easing: 'cubic-bezier(0.3, 1.25, 0.45, 1)',
 } as const
 

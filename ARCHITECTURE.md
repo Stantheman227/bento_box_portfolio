@@ -35,6 +35,7 @@ piotrgosiewski/
 │   │   ├── bento/               # Bento grid system
 │   │   │   ├── BentoGrid.tsx    # Grid / stage container, entrance and re-sort state
 │   │   │   ├── BentoCell.tsx    # Bubble: place on the stage, colour role, background icon
+│   │   │   ├── BackBubble.tsx   # Way out of a project view, above the projects tile
 │   │   │   ├── ProjectSummary.tsx # Project content for screen readers
 │   │   │   ├── sceneContext.ts  # Which project the arrangement shows
 │   │   │   ├── scenes.ts        # Arrangement per project and their rules
@@ -178,6 +179,8 @@ App (ThemeProvider + LazyMotion)
 │  ├─ BentoCell (area="projects")
 │  │  └─ ProjectsCell
 │  │     └─ ProjectSummary (while a project is shown)
+│  │
+│  ├─ BackBubble (from 1024px on; hidden on the home page)
 │  │
 │  ├─ BentoCell (area="social")
 │  │  └─ SocialCell
@@ -328,7 +331,7 @@ colors: {
 
 **Cell Colour Roles** (`src/index.css`):
 
-Each coloured cell has a class (`tile-stats`, `tile-projects`, `tile-chat`, `tile-social`, `tile-about`, `tile-contact`) that sets four variables. Light values sit on the class, night values under `.dark`. `tile-name` and `tile-weather` set a ground only.
+Each coloured cell has a class (`tile-stats`, `tile-projects`, `tile-chat`, `tile-social`, `tile-about`, `tile-contact`) that sets four variables. The back button of a project view has `tile-back` (orange, dark type in light). Light values sit on the class, night values under `.dark`. `tile-name` and `tile-weather` set a ground only.
 
 In a project view a bubble swaps its `tile-*` class for a role (`role-image`, `role-text`, `role-solid`) plus the project's colour (`tone-*`), defined at the end of `src/index.css`.
 
@@ -368,6 +371,8 @@ name     about    about    projects
 chat     social   status   projects
 ```
 
+In a project view the projects tile gives up its top eighth to the back bubble.
+
 ### Animation System
 
 **Framer Motion Variants** (`src/lib/animations.ts`):
@@ -392,6 +397,7 @@ chat     social   status   projects
 - Content fades out in 150ms, is swapped 240ms after the click and fades in over 250ms
 - Bubbles without a place fade out where they are
 - With `prefers-reduced-motion: reduce` there is no flight, only the cross-fade
+- The back button comes and goes with Framer Motion variants (`BackBubble.tsx`); on the way home the projects tile waits 240ms for it
 
 **LazyMotion**: `App` wraps the page in `LazyMotion` with `domAnimation`, but the components import `motion` (not `m`), so the full feature set is bundled and `domAnimation` saves nothing today.
 

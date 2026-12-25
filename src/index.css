@@ -88,6 +88,20 @@
     --tile-icon: rgb(0 0 0 / 0.14);
   }
 
+  /* The back button above the projects tile. Dark type: on this orange it reads
+     better than white. */
+  .tile-back {
+    --tile-bg: #fb5607;
+    --tile-line: transparent;
+    --tile-accent: #18181b;
+  }
+
+  .dark .tile-back {
+    --tile-bg: #24130a;
+    --tile-line: rgb(251 86 7 / 0.4);
+    --tile-accent: #ff8a4c;
+  }
+
   .dark .tile-projects {
     --tile-bg: #0b1a30;
     --tile-line: rgb(58 134 255 / 0.4);
@@ -205,7 +219,8 @@
 
    Each shell is placed by its slot: --c column, --r row, --w and --h size in fields.
    The home layer keeps the size of its home slot (--hw, --hh), measured on the stage
-   and not on the shell. */
+   and not on the shell. Only the projects tile's home layer follows its shell in
+   height. */
 .bento-role {
   display: none;
 }
@@ -254,6 +269,22 @@
     height: calc(
       var(--hh) * ((100cqh - 2 * var(--gap)) / 3) + (var(--hh) - 1) * var(--gap)
     );
+  }
+
+  /* The one home layer that follows its bubble: the project list has to fit into the
+     shorter tile, and it has no scroll position that could get lost. */
+  .bento-shell[data-bubble='projects'] .bento-home {
+    height: 100%;
+  }
+
+  /* The way back lies under the projects tile (z 20), which uncovers it as it gets
+     shorter and grows over it on the way home, and over the bubbles in flight (z 10). */
+  .bento-back {
+    z-index: 15;
+  }
+
+  .bento-back.is-off {
+    visibility: hidden;
   }
 }
 
@@ -443,6 +474,11 @@
 
   .bento-shell.is-placing {
     transition: none;
+  }
+
+  /* Stays for its way out (BackBubble.tsx). */
+  .bento-back.is-off {
+    transition: visibility 0s var(--back-exit);
   }
 
   .bento-surface.is-away {

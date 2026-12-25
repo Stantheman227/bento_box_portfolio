@@ -40,6 +40,7 @@ const stageStyle = {
   '--content-fade-out': `${RESORT.fadeOutMs}ms`,
   '--resort-leave': `${RESORT.leaveMs}ms`,
   '--role-fade-in': `${RESORT.fadeInMs}ms`,
+  '--back-exit': `${RESORT.backExitMs}ms`,
 } as MotionStyle
 
 /** The bubble closest to the clicked row starts first. */
@@ -75,6 +76,9 @@ export default function BentoGrid({ children }: BentoGridProps) {
   const preloaded = useRef<HTMLImageElement[]>([])
   const swapTimer = useRef<number>()
   const flightTimer = useRef<number>()
+  // When the projects tile last set off from its full height
+  const leftHomeAt = useRef(0)
+  const holdEndsAt = useRef(0)
 
   const [scene, setScene] = useState(HOME_AT_REST)
   const { target, shown, flying } = scene
@@ -129,8 +133,17 @@ export default function BentoGrid({ children }: BentoGridProps) {
     (next: string | null, from?: Element | null) => {
       const stage = stageRef.current
       // A bubble already in the air must not stop and wait for its turn.
-      const delays =
+      const delays: Scene['delays'] =
         flying || reduced || !stage || !from ? {} : staggerFrom(stage, from)
+      // Not for a tile that is still on its way: it would stop in mid-air.
+      if (
+        next === null &&
+        !reduced &&
+        performance.now() - leftHomeAt.current >= RESORT.flightMs
+      ) {
+        delays.projects = RESORT.backHoldMs
+        holdEndsAt.current = performance.now() + RESORT.backHoldMs
+      }
 
       setScene((prev) => ({
         ...prev,
@@ -184,8 +197,11 @@ export default function BentoGrid({ children }: BentoGridProps) {
   const open = useCallback(
     (projectId: string, from?: Element | null) => {
       if (!reduced && performance.now() < entranceEnd.current) return
-      if (projectId === target) home()
-      else steer(projectId, from)
+      if (projectId === target) return home()
+      // Called back during the hold, the tile has not moved at all.
+      const now = performance.now()
+      if (target === null && now >= holdEndsAt.current) leftHomeAt.current = now
+      steer(projectId, from)
     },
     [home, reduced, steer, target],
   )

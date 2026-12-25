@@ -10,6 +10,7 @@ import { ROLE_SURFACE, TONE_CLASS } from './roles/roleColors'
 import { useScene } from './sceneContext'
 import {
   HOME,
+  PROJECTS_OPEN_SLOT,
   PROJECTS_SLOT,
   ROLE_OF,
   hasRole,
@@ -70,10 +71,15 @@ interface Placement {
   shellRef: RefObject<HTMLDivElement>
 }
 
-/** Follows the target scene. The projects tile always keeps its place. */
+/** Follows the target scene. The projects tile keeps its column in every one. */
 function usePlacement(area: BentoCellProps['area']): Placement {
   const { target, flying } = useScene()
-  const wanted = area === 'projects' ? PROJECTS_SLOT : slotFor(area, target)
+  const wanted =
+    area !== 'projects'
+      ? slotFor(area, target)
+      : target === null
+        ? PROJECTS_SLOT
+        : PROJECTS_OPEN_SLOT
   const away = wanted === null
   const shellRef = useRef<HTMLDivElement>(null)
 
@@ -138,7 +144,7 @@ interface BentoCellProps {
 
 /**
  * Nested boxes: the shell takes the cell's place, the surface paints ground and line
- * and clips. In it lie the home layer, which holds the content at its home-page size,
+ * and clips. In it lie the home layer, which holds the content at its home-page size (the projects tile's follows the shell's height),
  * and the role layer with the project content.
  * Position and size of shell and layers from 1024px on: end of index.css.
  */
@@ -203,7 +209,7 @@ export default function BentoCell({
           '--h': height,
           '--hw': homeWidth,
           '--hh': homeHeight,
-          transitionDelay: `${(!isProjects && delays[area]) || 0}ms`,
+          transitionDelay: `${delays[area] || 0}ms`,
         } as MotionStyle
       }
       className={cn(

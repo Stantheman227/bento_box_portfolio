@@ -15,6 +15,7 @@ import { DESKTOP_QUERY, useMediaQuery } from './hooks/useMediaQuery'
 import Nav from './components/layout/Nav'
 import BentoGrid from './components/bento/BentoGrid'
 import BentoCell from './components/bento/BentoCell'
+import BackBubble from './components/bento/BackBubble'
 import NameCell from './components/bento/cells/NameCell'
 import StatsCell from './components/bento/cells/StatsCell'
 import WeatherCell, { WEATHER_AREA } from './components/bento/cells/WeatherCell'
@@ -129,6 +130,9 @@ export default function App() {
             >
               <ProjectsCell onProjectClick={setSelectedProject} />
             </BentoCell>
+
+            {/* After the projects tile, so Tab goes from the list to the way back */}
+            <BackBubble />
 
             {/* Social */}
             <BentoCell
