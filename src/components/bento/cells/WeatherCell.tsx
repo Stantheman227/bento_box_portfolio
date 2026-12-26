@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
 import { useReducedMotion } from '../../../hooks/useReducedMotion'
 import { useWeather } from '../../../hooks/useWeather'
 import { cn } from '../../../lib/utils'
@@ -35,24 +34,24 @@ function sceneFor(kind: WeatherKind, isDay: boolean): Scene {
   return `${sky}-${isDay ? 'day' : 'night'}`
 }
 
-/** Every scene with its `?wetter=` name and the label on its test button. */
-const SCENES: { scene: Scene; slug: string; label: string }[] = [
-  { scene: 'clear-day', slug: 'klar', label: 'Klar' },
-  { scene: 'clear-night', slug: 'klar-nacht', label: 'Klar Nacht' },
-  { scene: 'cloudy-day', slug: 'wolken', label: 'Wolken' },
-  { scene: 'cloudy-night', slug: 'wolken-nacht', label: 'Wolken Nacht' },
-  { scene: 'rain-day', slug: 'regen', label: 'Regen' },
-  { scene: 'rain-night', slug: 'regen-nacht', label: 'Regen Nacht' },
-  { scene: 'snow-day', slug: 'schnee', label: 'Schnee' },
-  { scene: 'snow-night', slug: 'schnee-nacht', label: 'Schnee Nacht' },
-  { scene: 'thunder', slug: 'gewitter', label: 'Gewitter' },
-]
+/** The `?wetter=` name of every scene. */
+const SCENE_BY_SLUG = new Map<string, Scene>([
+  ['klar', 'clear-day'],
+  ['klar-nacht', 'clear-night'],
+  ['wolken', 'cloudy-day'],
+  ['wolken-nacht', 'cloudy-night'],
+  ['regen', 'rain-day'],
+  ['regen-nacht', 'rain-night'],
+  ['schnee', 'snow-day'],
+  ['schnee-nacht', 'snow-night'],
+  ['gewitter', 'thunder'],
+])
 
 /** `?wetter=regen-nacht` shows a scene regardless of the real weather (for checking the loops). */
 function previewScene(): Scene | null {
   if (typeof window === 'undefined') return null
   const value = new URLSearchParams(window.location.search).get('wetter')
-  return SCENES.find((s) => s.slug === value?.toLowerCase())?.scene ?? null
+  return SCENE_BY_SLUG.get(value?.toLowerCase() ?? '') ?? null
 }
 
 /**
@@ -83,10 +82,8 @@ export default function WeatherCell() {
   const liveScene = now
     ? sceneFor(weatherKind(now.code), now.isDay)
     : 'cloudy-day'
-  // Test mode: on the dev server, or anywhere once the address carries `?wetter=`.
-  const [testScene, setTestScene] = useState(previewScene)
-  const [testing] = useState(() => import.meta.env.DEV || testScene !== null)
-  const scene = testScene ?? liveScene
+  const [forced] = useState(previewScene)
+  const scene = forced ?? liveScene
 
   const playing = !reduced && target === null
   useEffect(() => {
@@ -98,8 +95,6 @@ export default function WeatherCell() {
 
   return (
     <>
-      {testing && <SceneSwitcher active={testScene} onPick={setTestScene} />}
-
       {/* The view over the harbour */}
       <div
         aria-hidden="true"
@@ -191,55 +186,5 @@ export default function WeatherCell() {
         </div>
       </div>
     </>
-  )
-}
-
-/**
- * Test bar pinned to the bottom of the page: one button per scene, "Live" for the real weather.
- * Portalled to <body> so it stays visible and clickable whatever the cell is doing.
- */
-function SceneSwitcher({
-  active,
-  onPick,
-}: {
-  active: Scene | null
-  onPick: (scene: Scene | null) => void
-}) {
-  const button = (on: boolean) =>
-    cn(
-      'rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-wide transition-colors',
-      'focus-visible:outline focus-visible:outline-2 focus-visible:outline-white',
-      on
-        ? 'bg-white text-neutral-black'
-        : 'text-white/70 hover:bg-white/15 hover:text-white',
-    )
-
-  return createPortal(
-    <div
-      role="group"
-      aria-label="Wetter-Szene testen"
-      className="fixed inset-x-2 bottom-2 z-50 mx-auto flex w-fit max-w-full flex-wrap items-center justify-center gap-1 rounded-2xl bg-neutral-black/90 p-1.5 shadow-lg backdrop-blur"
-    >
-      <button
-        type="button"
-        aria-pressed={active === null}
-        onClick={() => onPick(null)}
-        className={button(active === null)}
-      >
-        Live
-      </button>
-      {SCENES.map(({ scene, label: name }) => (
-        <button
-          key={scene}
-          type="button"
-          aria-pressed={active === scene}
-          onClick={() => onPick(scene)}
-          className={button(active === scene)}
-        >
-          {name}
-        </button>
-      ))}
-    </div>,
-    document.body,
   )
 }
